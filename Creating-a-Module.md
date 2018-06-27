@@ -40,7 +40,15 @@ ugame10
 ## Test 1A: No Functions
 YIPPEE! The first test that does not include any functions worked!
 ## Test 1B: With Function
-Note: From what I can tell, modifying ```qstrdefsport.h``` is no longer needed.  I ignored this step.
+Note: From what I can tell, modifying ```qstrdefsport.h``` is no longer needed.  I ignored this step...and...
+```
+>>> import mymodule
+>>> dir(mymodule)
+['__name__', 'hello']
+>>> mymodule.hello()
+Hello world!
+```
+YIPPEE!!!!!
 
 
 What I will try is to extend [the rtc module that is in the circuitpython build](https://github.com/adafruit/circuitpython/tree/master/shared-bindings/rtc).
