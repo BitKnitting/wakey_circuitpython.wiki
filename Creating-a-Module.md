@@ -1,8 +1,19 @@
 I want to add C functions as a Python module. I am using an Itsy Bitsy m0 Express.
 The makefile is located in [ports/atmel-samd](https://github.com/adafruit/circuitpython/tree/master/ports/atmel-samd).
-# Test 1
-For this test, I want to follow the steps to add a module that is outlined in [the Micropython documentation](http://micropython-dev-docs.readthedocs.io/en/latest/adding-module.html).  What I will try is to extend [the rtc module that is in the circuitpython build](https://github.com/adafruit/circuitpython/tree/master/shared-bindings/rtc).
+# Test 1 - Repro "Adding a Module"
 
+For this test, I want to follow the steps to add a module that is outlined in [the Micropython documentation](http://micropython-dev-docs.readthedocs.io/en/latest/adding-module.html). I closely followed the steps.  I did not do the step about modifying the esp8266.ld file. 
+
+I created the mymodule.c file within the atmel-samd/mymodule directory I created. The only difference was the include files.  The copy/pasted the include files from rtc's __init__.c:
+```
+#include "py/obj.h"
+#include "py/runtime.h"
+```
+instead of the include files used in the doc.
+
+I then modified the atmel-samd makefile to include mymodule.c as described in the doc.
+
+Now...on to making the firmware.uf2 file...  
 To make the uf2, the make command takes in the name of the board.  I found names that can be used at circuitpython/circuitpython/ports/atmel-samd/boards:
 ```
 arduino_zero
@@ -26,3 +37,9 @@ trinket_m0
 trinket_m0_haxpress
 ugame10
 ```
+## Test 1A: No Functions
+YIPPEE! The first test that does not include any functions worked!
+## Test 1B: With Function
+
+
+What I will try is to extend [the rtc module that is in the circuitpython build](https://github.com/adafruit/circuitpython/tree/master/shared-bindings/rtc).
