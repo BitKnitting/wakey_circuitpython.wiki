@@ -1,5 +1,10 @@
 I want to add C functions as a Python module. I am using an Itsy Bitsy m0 Express.
 The makefile is located in [ports/atmel-samd](https://github.com/adafruit/circuitpython/tree/master/ports/atmel-samd).
+# Build Circuit Python
+The first thing I did was to follow [Dan Halbert's "Build CircuitPython" tutorial](https://learn.adafruit.com/building-circuitpython/build-circuitpython).  Things I did differently:
+* Forked the version of circuitpython tagged 3.0.0-rc.0 .  I wanted to start with the latest release candidate of circuitpython 3.  After this, I cloned to a local copy and then ran ```git submodule update --init --recursive``` as Dan documented.
+* Used the instructions located [here](https://learn.adafruit.com/adafruit-feather-m0-express-designed-for-circuit-python-circuitpython/uf2-bootloader-details) to replace the bootloader.
+
 # Test 1 - Repro "Adding a Module"
 
 The code I used/modified for these tests are located [here](https://github.com/BitKnitting/wakey_circuitpython).
