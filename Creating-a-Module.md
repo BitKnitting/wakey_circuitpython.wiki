@@ -2,6 +2,8 @@ I want to add C functions as a Python module. I am using an Itsy Bitsy m0 Expres
 The makefile is located in [ports/atmel-samd](https://github.com/adafruit/circuitpython/tree/master/ports/atmel-samd).
 # Test 1 - Repro "Adding a Module"
 
+The code I used/modified for these tests are located [here](https://github.com/BitKnitting/wakey_circuitpython).
+
 For this test, I want to follow the steps to add a module that is outlined in [the Micropython documentation](http://micropython-dev-docs.readthedocs.io/en/latest/adding-module.html). I closely followed the steps.  I did not do the step about modifying the esp8266.ld file. 
 
 I created the mymodule.c file within the atmel-samd/mymodule directory I created. The only difference was the include files.  The copy/pasted the include files from rtc's __init__.c:
