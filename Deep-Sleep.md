@@ -3,5 +3,5 @@ When awake, the LED starts flashing.
 
 Excellent write up on m0 power saving "how to".
 Important things on the m0:
-* [SCB - System Control Block](http://infocenter.arm.com/help/index.jsp?topic=/com.arm.doc.dui0497a/CIHFDJCA.html)...A block (of registers) that...> provides system implementation information, and system control. <
+* [SCB - System Control Block](http://infocenter.arm.com/help/index.jsp?topic=/com.arm.doc.dui0497a/CIHFDJCA.html)...A block (of registers) that... "_provides system implementation information, and system control_."
 * SCR - System Control Register
