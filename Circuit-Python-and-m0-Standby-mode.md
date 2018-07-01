@@ -7,15 +7,20 @@ Easy to write a routine that can put the chip into deep state and have it "Wait 
 * From _[Reducing Power Consumption on Arduino Zero...](https://youtu.be/wmWqkJ97Zsc?t=184)_ I found out the 32kHz ultra-low-power internal oscillator (OSCULP32K) is left on when in standby mode.  Good news!  A suitable heartbeat exists after I tell the chip to standby...Also at this part of the video he talks through the amount of current used up by the different peripherals.  He mentioned this is in an app note, but I couldn't find the app note.
 * in Arduino, you do an attachInterrupt()... so need the equivalent for SAMD21 will have to do with the EIC.
 
-from http://users.ece.utexas.edu/~valvano/Volume1/E-Book/C12_Interrupts.htm
+from 
 
-Five conditions must be true for an interrupt to be generated: 
+Five conditions must be true for an interrupt to be generated ([reference](http://users.ece.utexas.edu/~valvano/Volume1/E-Book/C12_Interrupts.htm): 
 
 1) device arm, To arm  a device means to allow the hardware trigger to interrupt.  Each potential interrupting trigger has a separate arm bit.
 2) NVIC enable, 
 3) global enable, PRIMASK
 4) interrupt priority level must be higher than current level executing, BASEPRI
 5) hardware event trigger. 
+
+In my low_power_sleep function:
+* uint32_t current_primask_value = __get_PRIMASK();
+* get the current PRIMASK value and store it in a variable.  I'll reset the PRIMASK when I exit.
+* set PRIMASK to 0 using __set_PRIMASK(0);
 
 PRIMASK set to 0   interrupts are allowed, which we will define as enabled.
 
