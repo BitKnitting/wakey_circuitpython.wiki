@@ -4,7 +4,8 @@ I do not have formal education on how to do this, so I found learning to be a bi
 
 
 Easy to write a routine that can put the chip into deep state and have it "Wait for an interrupt" but now onto getting it's friends to wake up on the interrupt.
-* From _[Reducing Power Consumption on Arduino Zero...](https://youtu.be/wmWqkJ97Zsc?t=184) I found out the 32kHz ultra-low-power internal oscillator (OSCULP32K) is left on when in standby mode.  Good news!  A suitable heartbeat exists after I tell the chip to standby...
+* From _[Reducing Power Consumption on Arduino Zero...](https://youtu.be/wmWqkJ97Zsc?t=184)_ I found out the 32kHz ultra-low-power internal oscillator (OSCULP32K) is left on when in standby mode.  Good news!  A suitable heartbeat exists after I tell the chip to standby...Also at this part of the video he talks through the amount of current used up by the different peripherals.  He mentioned this is in an app note, but I couldn't find the app note.
+* in Arduino, you do an attachInterrupt()... so need the equivalent for SAMD21 will have to do with the EIC.
 
 
 My goal is to write a module that puts the itsy bitsy m0 into deep sleep.  It is then woken up by an RST HIGH.
