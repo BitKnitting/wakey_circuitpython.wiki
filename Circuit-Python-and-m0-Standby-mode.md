@@ -1,6 +1,9 @@
 Time to take an exotic vacation...this time, to a (technology) land far, far away from anything I know and understand...but...the urge to go is irresistible!  You see, I want to use the sun and a fairly small battery to power my outdoor devices that use either Adafruit's feather or itsy bitsy m0 express.  Circuitpython is quickly becoming one of my best friends...Wouldn't it be great if we could say to Circuit Python - hey - please use the least amount of power as possible.  Right now we can't.  But as we all know, challenges bring (learning) opportunities...and hence my (at many times bumbling) journey to travel to a first step, putting the m0 into standby mode and waking on an interrupt.  After a rest at this beautiful stage, perhaps we'll travel on to turning off more of the peripherals and ICs.  Until...until...wow!  Let the sun in and lower that power!!!
   
 Before we begin this journey, I should warn you I have no formal training.  If you do and you read stuff that I could "do better" PLEASE let me know - "happyday_mjohnson" "at" "gmail.com".  If you know as much as I do, please join this excursion.
+# The Source Code
+* [The circuitpython c module (mymodule.c)](https://github.com/BitKnitting/wakey_circuitpython/blob/master/src/mymodule.c)
+* [The circuitpython code I used - code.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/src/code.py)
 # What We Will Do
 We'll set the m0 into it's deepest sleep mode and wake up when an interrupt (like a button, or anything that will raise the voltage to HIGH) on pin D12 comes into a itsy bitsy m0 express.  I've loaded circuitpython 3 rc0 onto the itsybitsy.  We will write a C module that we'll call in circuitpython that will:
 * Tell the m0 to please react to an interrupt coming into pin D12.
