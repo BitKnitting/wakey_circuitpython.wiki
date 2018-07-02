@@ -21,6 +21,9 @@ In my low_power_sleep function:
 * uint32_t current_primask_value = __get_PRIMASK();
 * get the current PRIMASK value and store it in a variable.  I'll reset the PRIMASK when I exit.
 * set PRIMASK to 0 using __set_PRIMASK(0);
+# PRIMASK  
+  
+<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/PRIMASK.png" alt="from youtube video: https://www.youtube.com/watch?v=jP1JymlHUtc&index=17&list=PLPW8O6W-1chwyTzI3BHwBLbGQoPFxPAPM"></p> 
 
 PRIMASK set to 0   interrupts are allowed, which we will define as enabled.
 
