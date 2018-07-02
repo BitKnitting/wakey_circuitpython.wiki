@@ -21,11 +21,12 @@ In my low_power_sleep function:
 * uint32_t current_primask_value = __get_PRIMASK();
 * get the current PRIMASK value and store it in a variable.  I'll reset the PRIMASK when I exit.
 * set PRIMASK to 0 using __set_PRIMASK(0);
-# PRIMASK  
+# Let The Interrupts In!  
 The Priority Mask Register (PRIMASK) is the "gatekeeper" for whether interrupts are allowed into the CPU (in this case the Cortex m0 on the itsy bitsy).  
 <p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/PRIMASK.png" alt="from youtube video: https://www.youtube.com/watch?v=jP1JymlHUtc&index=17&list=PLPW8O6W-1chwyTzI3BHwBLbGQoPFxPAPM" width=450></p> 
-When PRIMASK is set to 0, interrupts are allowed.   
-PRIMASK set to 0   interrupts are allowed, which we will define as enabled.
+When PRIMASK is set to 0 (cleared), interrupts are allowed.   
+
+
 
 Another question one may have is how enable interrupts and set up their corresponding Interrupt Service Routine (ISR). To do this, we have to consider the Nested Vector Interrupt Controller (NVIC), which is a peripheral of the Cortex-M0+ Processor. Each of the SAM D21's peripheral instances has an interrupt line connected to the NVIC. The core_cm0plus.h file provides the functions shown in Figure 7 allowing the programmer to enable/disable interrupts, set/clear their pending state, and prioritize them.
 
