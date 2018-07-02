@@ -21,10 +21,20 @@ In my low_power_sleep function:
 * uint32_t current_primask_value = __get_PRIMASK();
 * get the current PRIMASK value and store it in a variable.  I'll reset the PRIMASK when I exit.
 * set PRIMASK to 0 using __set_PRIMASK(0);
-# Let The Interrupts In!  
+# Welcoming Interrupts into our Circuit Pyton App
+## Let The Interrupts In
 The Priority Mask Register (PRIMASK) is the "gatekeeper" for whether interrupts are allowed into the CPU (in this case the Cortex m0 on the itsy bitsy).  
 <p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/PRIMASK.png" alt="from youtube video: https://www.youtube.com/watch?v=jP1JymlHUtc&index=17&list=PLPW8O6W-1chwyTzI3BHwBLbGQoPFxPAPM" width=450></p> 
-When PRIMASK is set to 0 (cleared), interrupts are allowed.   
+When PRIMASK is set to 0 (cleared), interrupts are allowed.   I found these methods to get/set the PRIMASK:  
+  
+```
+GET:
+  uint32_t original_PRIMASK_value;
+  original_PRIMASK_value = __get_PRIMASK();
+SET:
+  __set_PRIMASK(0);   // Now interupts can come into the CPU.
+```
+  
 
 
 
