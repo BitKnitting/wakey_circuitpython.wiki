@@ -40,6 +40,18 @@ I used this c code:
 ```
 NVIC_EnableIRQ(PIN_PA19);
 ```
+## Enabling the EIC
+We also need to enable the EIC (External Interrupt Controller).  [The SAMD21 datasheet (section 20.6.2.1)](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Boards/Atmel-42181-SAM-D21_Datasheet.pdf) says the steps to do this are:
+The EIC must be initialized in the following order:
+1. Enable CLK_EIC_APB
+2. If edge detection or filtering is required, GCLK_EIC must be enabled
+3. Write the EIC configuration registers (EVCTRL, WAKEUP, CONFIGy)
+4. Enable the EIC
+
+Oh...and just in case...:  When NMI is used, GCLK_EIC must be enabled after EIC configuration (NMICTRL)....Umm sure...(as in I'll ignore this one for now).
+### Enable CLK_EIC_APB
+Section 20.5.3 Clicks notes: _The EIC bus clock (CLK_EIC_APB) can be enabled and disabled in the Power Manager, and the default state of CLK_EIC_APB can be found in the Peripheral Clock Masking section in “PM – Power Manager” on page 117._  Table 15-1 shows CLK_EIC_APB is Enabled by default.  
+
 ## Interrupt Priority
 [This video titled _Lecture 10: Interrupt Enable and Interrupt Priority_](https://youtu.be/K0vmH2YGbOY?t=380) helped me better understand how the m0 handles prioritization of interrupts.  The challenge I have now is how much do I care?  I do not have a feeling for what the other peripherals around me need and such.  What is a good value? Give it a very high priority like 0?  Give it a priority like I see many of the examples like 2?  I just don't know.  So when I just don't know, I squeeze my eyes real hard say "la la la la" with fingers plugged into my ears...and..ignore the step until I can't ignore it any more....
 ## Two Steps Left
