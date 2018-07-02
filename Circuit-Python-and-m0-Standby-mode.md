@@ -44,8 +44,19 @@ Now there are two steps left:
 * Arm device.
 * Trigger an interrupt.
 If I understand these steps, they take care of themselves when I apply 3.3V to pin D12.
+# Put m0 into Standby mode
+Now that we've enabled the D12 interrupt, it's time to put the m0 to sleep.  The instructions to do this are made clear in [_The basics of low-power programming on the Cortex-M0 (Joseph Yiu)_](https://www.embedded.com/print/4230085).  
+  
+We need to know about:
+* [SCB - System Control Block](http://infocenter.arm.com/help/index.jsp?topic=/com.arm.doc.dui0497a/CIHFDJCA.html)...A block (of registers) that... "_provides system implementation information, and system control_."
+* SCR - System Control Register - Contains control bits related to m0's sleep function.  The important bit is bit2.  When this bit is 1, the chip is in Deep sleep.  if 0, normal sleep.   
+* Whether to wait for an interrupt ([WFI](http://infocenter.arm.com/help/index.jsp?topic=/com.arm.doc.dui0552a/BABFEFIG.html)) or event ([WFE](http://infocenter.arm.com/help/index.jsp?topic=/com.arm.doc.dui0552a/CHDEAAHJ.html) ) to wake up.  Here's what I did: 
+```
+#define SET_BIT(REG, BIT)     ((REG) |= (BIT))  
 
-Now that we've enabled the D12 interrupt, it's time to put the m0 to sleep.  The instructions to do this are clear:
+SET_BIT(SCB->SCR,2);
+  __WFI();
+```
 
 
 
