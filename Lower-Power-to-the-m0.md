@@ -1,0 +1,73 @@
+I feed my dogs twice a day.  I know when to feed them because one of our dogs starts nudging me when it is time. 
+ Imagine if during the times I am waiting around to feed our dogs the only thing I was able to do was run  as fast as I can.  My dogs wouldn't care, but I would be using an excessive amount of energy - perhaps enough to run out and collapse.  Better if I sit in my comfy chair and wait for our dog to interrupt me.  
+
+This is what we'll be doing with the m0.  We'll get it sitting in a nice comfy chair (standby mode) and then interrupt it (dog nudge) when we want it to do something for us.
+
+Our challenge is how do we tell the CPU to go to sleep and wake up?  
+We'll put the m0 into standby mode and then wake it up by applying a HIGH to one of the gpio pins.
+# Waking Up
+## EIC
+I see the the External Interrupt Controller (EIC - [Chapter 20 - p. 336 in the datasheet](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Boards/Atmel-42181-SAM-D21_Datasheet.pdf)) as our dog.  It will nudge the m0 out of it's comfy sleep (standby mode).  Before it can nudge, it needs to "be alive" and configured.  By "being alive" I mean it needs a heartbeat (i.e.:  20.5.3 Clocks notes: _A generic clock (GCLK_EIC) is required to clock the peripheral. This clock must be configured and enabled in the Generic Clock Controller before using the peripheral._ )  
+  
+So let's give our EIC a heart.
+
+### Setting up the Clock
+Setting up a clock means:
+* Setting up a clock source.
+* Setting up a GCLK.
+* Setting up the interrupt to use the GCLK.  
+#### Setting up our Clock Source  
+So what does the datasheet mean by a clock source?
+[13.1 Clock Distribution (p. 87) shows us:](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Boards/Atmel-42181-SAM-D21_Datasheet.pdf):  
+<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/SamD_clocks.png" alt="text" width=600></p>   
+A clock source is any one of the oscillators listed in a green box.  The SYSCTRL register is there for us to talk to one of them.    
+    
+We'll be using the OSCULP32K.  This one was chosen because (from 16.6.5 32kHz Ultra Low Power Internal Oscillator): _The OSCULP32K provides a tunable, low-speed and ultra-low-power clock source._
+Notice [in the datasheet 15.6.2.8 - Sleep Mode Controller - p. 124](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Boards/Atmel-42181-SAM-D21_Datasheet.pdf) notes: _All clock sources are stopped, except those where the RUNSTDBY bit is set._    
+Yet check out table 16-1 (p. 151):
+<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/behavior_of_oscillators.png" alt="text" width=400></p>   
+  
+**_HMMMMM_** so what is is? Table 16-1 says our OSCULP32K chugs along in standby mode.  I see this as a "bug" in the documentation.   Given what we can set in it's registry entry:
+<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/OSCULP32K_register.png" alt="text" width=550></p>   
+it does appear the oscillator is "always on" since there is no way to tell it to go into standby mode.  On to the GCLK.
+### Setting up our GCLK  
+The fancy-shmanzy m0 has 8 GCLKs. There is so much flexibility that I have to ask... _huh?_  
+Speaking of _huh?_ Notice how table 15-3 points out if we are to use standby mode, we need to use an asynchronous wake-up source:
+<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/Sleep_mode_entry_exit_table.png" alt="text" width=600></p>   
+p. 87 notes: _The Generic Clock Generator 0, also called GCLK_MAIN, is the clock feeding the Power
+Manager used to generate synchronous clocks._  
+  
+based on this, we'll be using GCLK 1.  Hmm...not sure what tells the GCLK to act asynchronously....
+* Setup the Generator Division
+Sadly for this exercise, I do not have training in embedded systems.  If I did, I would be familiar with a division factor.  I'm not, so I'll rely on someone else's code...danger!...  
+(see table 14-11 Division Factor)
+```
+GCLK->GENDIV.reg = GCLK_GENDIV_DIV (1); 
+```
+* Enable the Generator
+(see p. 97)
+```
+    GCLK->GENCTRL.reg = GCLK_GENCTRL_ID (1) | GCLK_GENCTRL_SRC (GCLK_SOURCE_OSCULP32K) |
+                        GCLK_GENCTRL_RUNSTDBY | GCLK_GENCTRL_GENEN;
+```
+* Setting up our interrupt
+(see 14.8.3 Generic Clock Control register (p. 106))
+```
+GCLK->CLKCTRL.reg = GCLK_CLKCTRL_ID_EIC | GCLK_CLKCTRL_CLKEN | GCLK_CLKCTRL_GEN_GCLK1;
+```
+  
+
+  
+** HUH MOMENT? **  The above notes CLOCK SOURCES.  What it doesn't note is GCLK.  AND then to confuse us even more, 
+ 
+
+## Setup The Clock
+
+When we put the m0 in standby mode
+The External Interrupt Controller needs to be kept alive while the m0 goes into standby mode. 
+[13.1 Clock Distribution (p. 87)](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Boards/Atmel-42181-SAM-D21_Datasheet.pdf):  
+<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/SamD_clocks.png" alt="text" width=600></p>   
+  
+## Setup EIC's clock
+* Setup Clock Source
+We will use the "32kHz Ultra Low Power Internal Oscillator (OSCULP32K)"
