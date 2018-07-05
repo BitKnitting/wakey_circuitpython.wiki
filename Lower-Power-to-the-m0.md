@@ -63,6 +63,12 @@ For this exploration, we'll use Circuit Python's pin D12 on the Itsy Bitsy m0 ex
 ```
     { MP_ROM_QSTR(MP_QSTR_D12), MP_ROM_PTR(&pin_PA19) },
 ```
+I don't understand all that is going on here, but stuff like Circuit Python's pulseIn that uses external interrupts sets the PMUX pin function this way:   
+   
+```
+gpio_set_pin_function(pin_PA19.pin, GPIO_PIN_FUNCTION_A);
+```
+  
 There are some configuration steps we need to do with the EIC:
 * enable the interupt
 ```
@@ -75,18 +81,22 @@ EIC->WAKEUP.reg = pin_PA19.extint_channel << EIC_WAKEUP_WAKEUPEN_Pos;
 * configure how the interrupt is activated  
 Does the interrupt occur on the rising, falling edge..or both?  Or does it happen when the logical level voltage invokes a HIGH(1) or a LOW(0)?  We're going to trigger an interrupt on HIGH. 
   
-20.6.8 Sleep Mode Operation notes: _In sleep modes, an EXTINTx pin can wake up the device if the corresponding condition matches the configuration in CONFIGy register._  It is not obvious to me what the "y" means...so checking circuitpython/ports/atmel-samd/peripherals/samd/external_interrupts.c looks like to get to the "right" configuration register, we do this nifty:  
+20.6.8 Sleep Mode Operation notes: _In sleep modes, an EXTINTx pin can wake up the device if the corresponding condition matches the configuration in CONFIGy register._  It is not obvious to me what the "y" means...so checking circuitpython/ports/atmel-samd/peripherals/samd/external_interrupts.c looks like to get to the "right" configuration register, we do this nifty:    
+  
 ```
     uint8_t config_index = eic_channel / 8;
     uint8_t position = (eic_channel % 8) * 4;
 ```
 where our eic_channel is pin_PA19.extint_channel.  
     
-Moving right along, we get:
+Moving right along, we get:  
+  
 ```
 EIC->CONFIG[config_index].reg = EIC_CONFIG_SENSE0_HIGH << position;
+```  
+  
 # Start the Engines
-One last thing we need to do is to do is to:
+Almost there...!!! NOW:  
 * Enable the Nested Vector Interrupt Controller (NVIC - see 10.2 p. 34).  
 circuitpython/ports/atmel-samd/peripherals/samd/samd21.external_interrupts.c includes the function:  
 ```
@@ -98,15 +108,18 @@ void turn_on_cpu_interrupt(uint8_t eic_channel) {
     NVIC_ClearPendingIRQ(EIC_IRQn);
     NVIC_EnableIRQ(EIC_IRQn);
 }
-```
+```  
+  
 might as well use it.  
 *  Enable the clock peripheral?
-I'm not sure this is needed as it points to the AHB or APBx clock domain (see 15.6.2.6)...but I'm thinking it doesn't hurt:
+I'm not sure this is needed as it points to the AHB or APBx clock domain (see 15.6.2.6)...but I'm thinking it doesn't hurt:  
+  
 ```
 PM->APBAMASK.bit.EIC_ = true;
 ```
 * Enable EIC
-From 20.6.2.2: _The EIC is enabled by writing a one to the Enable bit in the Control register (CTRL.ENABLE)._ external_interrupts.c includes a helper function we'll use:
+From 20.6.2.2: _The EIC is enabled by writing a one to the Enable bit in the Control register (CTRL.ENABLE)._ external_interrupts.c includes a helper function we'll use:  
+  
 ```
 void eic_set_enable(bool value) {
     EIC->CTRL.bit.ENABLE = value;
