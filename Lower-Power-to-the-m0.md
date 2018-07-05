@@ -8,18 +8,17 @@ This is what we'll be doing with the m0.  We'll get it sitting in a nice comfy c
 
 Our challenge is how do we tell the CPU to go to sleep and wake up?  
 We'll put the m0 into standby mode and then wake it up by applying a HIGH to one of the gpio pins.
-# Waking Up
-Before going to sleep, we need to configure the External Interrupt Controller (EIC - [Chapter 20 - p. 336 in the datasheet](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Boards/Atmel-42181-SAM-D21_Datasheet.pdf)) so the m0 can be nudged awake by a HIGH sent to an interrupt.
-## EIC
-The Interrupt with the EIC correct configured will nudge the m0 out of its comfy sleep (standby mode).  Configuring means ensuring the EIC is alive and the right bits are set within the registers used to "talk" to the EIC.
-### The Clock
+
+# EIC
+Before putting the m0 into standby, we need to configure the External Interrupt Controller (EIC - [Chapter 20 - p. 336 in the datasheet](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Boards/Atmel-42181-SAM-D21_Datasheet.pdf)).  The Interrupt with the EIC correct configured will nudge the m0 out of its comfy sleep (standby mode).  Configuring means ensuring the EIC is alive and the right bits are set within the registers used to "talk" to the EIC.
+## The Clock
 The EIC needs a heartbeat (i.e.:  20.5.3 Clocks notes: _A generic clock (GCLK_EIC) is required to clock the peripheral. This clock must be configured and enabled in the Generic Clock Controller before using the peripheral._ ).
   
 Setting up a clock means:
 * Setting up a clock source.
 * Setting up a GCLK.
 * Setting up the interrupt to use the GCLK.  
-#### Setting up our Clock Source  
+### Setting up our Clock Source  
 So what does the datasheet mean by a clock source?
 [13.1 Clock Distribution (p. 87) shows us:](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Boards/Atmel-42181-SAM-D21_Datasheet.pdf):  
 <p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/SamD_clocks.png" alt="text" width=600></p>   
@@ -73,8 +72,19 @@ EIC->INTENSET.reg = pin_PA19.extint_channel << EIC_INTENSET_EXTINT_Pos;
 ```
 EIC->WAKEUP.reg = pin_PA19.extint_channel << EIC_WAKEUP_WAKEUPEN_Pos;
 ```  
-* configure how interrupt is activated  
-Does the interrupt occur on the rising, falling edge..or both?  Or does it happen when the logical level voltage invokes a HIGH(1) or a LOW(0)?  We're going to trigger an interrupt on HIGH.
+* configure how the interrupt is activated  
+Does the interrupt occur on the rising, falling edge..or both?  Or does it happen when the logical level voltage invokes a HIGH(1) or a LOW(0)?  We're going to trigger an interrupt on HIGH. 
+  
+20.6.8 Sleep Mode Operation notes: _In sleep modes, an EXTINTx pin can wake up the device if the corresponding condition matches the configuration in CONFIGy register._  It is not obvious to me what the "y" means...so checking circuitpython/ports/atmel-samd/peripherals/samd/external_interrupts.c looks like to get to the "right" configuration register, we do this nifty:  
+```
+    uint8_t config_index = eic_channel / 8;
+    uint8_t position = (eic_channel % 8) * 4;
+```
+where our eic_channel is pin_PA19.extint_channel.  
+    
+Moving right along, we get:
+```
+EIC->CONFIG[config_index].reg = EIC_CONFIG_SENSE0_HIGH << position;
 
   
 
