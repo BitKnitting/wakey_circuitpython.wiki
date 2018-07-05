@@ -57,7 +57,7 @@ GCLK->GENDIV.reg = GCLK_GENDIV_DIV (1);
 ```
 GCLK->CLKCTRL.reg = GCLK_CLKCTRL_ID_EIC | GCLK_CLKCTRL_CLKEN | GCLK_CLKCTRL_GEN_GCLK1;
 ```  
-### Configure Pin
+## Configure the Pin
 For this exploration, we'll use Circuit Python's pin D12 on the Itsy Bitsy m0 express.  The circuitpython/circuitpython/ports/atmel-samd/boards/itsybitsy_m0_express/pins.c file lets us know how the gpio pins are mapped:    
   
 ```
@@ -85,6 +85,35 @@ where our eic_channel is pin_PA19.extint_channel.
 Moving right along, we get:
 ```
 EIC->CONFIG[config_index].reg = EIC_CONFIG_SENSE0_HIGH << position;
+# Start the Engines
+One last thing we need to do is to do is to:
+* Enable the Nested Vector Interrupt Controller (NVIC - see 10.2 p. 34).  
+circuitpython/ports/atmel-samd/peripherals/samd/samd21.external_interrupts.c includes the function:  
+```
+void turn_on_cpu_interrupt(uint8_t eic_channel) {
+    // Ignore the channel since the CPU interrupt line is shared.
+    (void) eic_channel;
+
+    NVIC_DisableIRQ(EIC_IRQn);
+    NVIC_ClearPendingIRQ(EIC_IRQn);
+    NVIC_EnableIRQ(EIC_IRQn);
+}
+```
+might as well use it.  
+*  Enable the clock peripheral?
+I'm not sure this is needed as it points to the AHB or APBx clock domain (see 15.6.2.6)...but I'm thinking it doesn't hurt:
+```
+PM->APBAMASK.bit.EIC_ = true;
+```
+* Enable EIC
+From 20.6.2.2: _The EIC is enabled by writing a one to the Enable bit in the Control register (CTRL.ENABLE)._ external_interrupts.c includes a helper function we'll use:
+```
+void eic_set_enable(bool value) {
+    EIC->CTRL.bit.ENABLE = value;
+    while (EIC->STATUS.bit.SYNCBUSY != 0) {}
+}
+```
+ 
 
   
 
