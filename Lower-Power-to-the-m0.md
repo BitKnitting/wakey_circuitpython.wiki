@@ -1,6 +1,13 @@
 # Thanks to Those That Went Before
-* @sommersoft (adafruit discord) has been EXTREMELY helpful in getting me up and over this learning mountain.  Both with insights and code.  THANK YOU!  
+* @sommersoft (adafruit discord) has been EXTREMELY helpful in climbing this learning mountain.  Both with insights and code.  THANK YOU!  
+* @Dan Halbert (adafruit discord) has been very helpful on this...and always seems to be kind and informative in his answers.  THANK YOU!  
+
 # Overview 
+Status:  Hmmm...hmmmm...the itsy bitsy does not wake up when I apply 3.3V to pin D12.  There is a good chance I'm doing something _really (really) dumb_....
+## The Code
+* [mymodule.c](https://github.com/BitKnitting/wakey_circuitpython/blob/master/src/mymodule.c) - is explained below.  
+* I test on an itsy bitsy m0 express running Circuit Python rc 1.  My test script is [code.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/src/code.py)
+  
 I feed my dogs twice a day.  I know when to feed them because one of our dogs starts nudging me when it is time. 
  Imagine if during the times I am waiting around to feed our dogs the only thing I was able to do was run  as fast as I can.  My dogs wouldn't care, but I would be using an excessive amount of energy - perhaps enough to run out and collapse.  Better if I sit in my comfy chair and wait for our dog to interrupt me.  
 
@@ -57,6 +64,14 @@ GCLK->GENDIV.reg = GCLK_GENDIV_DIV (1);
 ```
 GCLK->CLKCTRL.reg = GCLK_CLKCTRL_ID_EIC | GCLK_CLKCTRL_CLKEN | GCLK_CLKCTRL_GEN_GCLK1;
 ```  
+  
+*  Enable the clock peripheral?
+I'm not sure this is needed as it points to the AHB or APBx clock domain (see 15.6.2.6)...but I'm thinking it doesn't hurt:  
+  
+```
+PM->APBAMASK.bit.EIC_ = true;
+```  
+
 ## Configure the Pin
 For this exploration, we'll use Circuit Python's pin D12 on the Itsy Bitsy m0 express.  The circuitpython/circuitpython/ports/atmel-samd/boards/itsybitsy_m0_express/pins.c file lets us know how the gpio pins are mapped:    
   
@@ -111,12 +126,7 @@ void turn_on_cpu_interrupt(uint8_t eic_channel) {
 ```  
   
 might as well use it.  
-*  Enable the clock peripheral?
-I'm not sure this is needed as it points to the AHB or APBx clock domain (see 15.6.2.6)...but I'm thinking it doesn't hurt:  
-  
-```
-PM->APBAMASK.bit.EIC_ = true;
-```
+
 * Enable EIC
 From 20.6.2.2: _The EIC is enabled by writing a one to the Enable bit in the Control register (CTRL.ENABLE)._ external_interrupts.c includes a helper function we'll use:  
   
@@ -126,6 +136,14 @@ void eic_set_enable(bool value) {
     while (EIC->STATUS.bit.SYNCBUSY != 0) {}
 }
 ```
+# GO TO SLEEP
+Finally!
+```
+void go_to_sleep() {
+  SET_BIT(SCB->SCR,2);
+  __WFI();
+}  
+```  
  
 
   
