@@ -9,12 +9,9 @@ We'll put the m0 into standby mode and then wake it up by applying a HIGH to one
 Before going to sleep, we need to configure the External Interrupt Controller (EIC - [Chapter 20 - p. 336 in the datasheet](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Boards/Atmel-42181-SAM-D21_Datasheet.pdf)) so the m0 can be nudged awake by a HIGH sent to an interrupt.
 ## EIC
 The Interrupt with the EIC correct configured will nudge the m0 out of its comfy sleep (standby mode).  Configuring means ensuring the EIC is alive and the right bits are set within the registers used to "talk" to the EIC.
-### Having a Heart
+### The Clock
 The EIC needs a heartbeat (i.e.:  20.5.3 Clocks notes: _A generic clock (GCLK_EIC) is required to clock the peripheral. This clock must be configured and enabled in the Generic Clock Controller before using the peripheral._ ).
   
-So let's give our EIC a heart.
-
-### Setting up the Clock
 Setting up a clock means:
 * Setting up a clock source.
 * Setting up a GCLK.
@@ -48,15 +45,17 @@ Sadly for this exercise, I do not have training in embedded systems.  If I did, 
 GCLK->GENDIV.reg = GCLK_GENDIV_DIV (1); 
 ```
 * Enable the Generator
-(see p. 97)
-```
+(see p. 97)  
+```  
     GCLK->GENCTRL.reg = GCLK_GENCTRL_ID (1) | GCLK_GENCTRL_SRC (GCLK_SOURCE_OSCULP32K) |
                         GCLK_GENCTRL_RUNSTDBY | GCLK_GENCTRL_GENEN;
 ```
 * Setting up our interrupt
-(see 14.8.3 Generic Clock Control register (p. 106))
+(see 14.8.3 Generic Clock Control register (p. 106))  
 ```
 GCLK->CLKCTRL.reg = GCLK_CLKCTRL_ID_EIC | GCLK_CLKCTRL_CLKEN | GCLK_CLKCTRL_GEN_GCLK1;
-```
+```  
+### Configure Pin
+For this exploration, we'll use Circuit Python's pin D12 on the Itsy Bitsy m0 express.
   
 
