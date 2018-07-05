@@ -1,3 +1,6 @@
+# Thanks to Those That Went Before
+* @sommersoft (adafruit discord) has been EXTREMELY helpful in getting me up and over this learning mountain.  Both with insights and code.  THANK YOU!  
+# Overview 
 I feed my dogs twice a day.  I know when to feed them because one of our dogs starts nudging me when it is time. 
  Imagine if during the times I am waiting around to feed our dogs the only thing I was able to do was run  as fast as I can.  My dogs wouldn't care, but I would be using an excessive amount of energy - perhaps enough to run out and collapse.  Better if I sit in my comfy chair and wait for our dog to interrupt me.  
 
@@ -56,6 +59,22 @@ GCLK->GENDIV.reg = GCLK_GENDIV_DIV (1);
 GCLK->CLKCTRL.reg = GCLK_CLKCTRL_ID_EIC | GCLK_CLKCTRL_CLKEN | GCLK_CLKCTRL_GEN_GCLK1;
 ```  
 ### Configure Pin
-For this exploration, we'll use Circuit Python's pin D12 on the Itsy Bitsy m0 express.
+For this exploration, we'll use Circuit Python's pin D12 on the Itsy Bitsy m0 express.  The circuitpython/circuitpython/ports/atmel-samd/boards/itsybitsy_m0_express/pins.c file lets us know how the gpio pins are mapped:    
+  
+```
+    { MP_ROM_QSTR(MP_QSTR_D12), MP_ROM_PTR(&pin_PA19) },
+```
+There are some configuration steps we need to do with the EIC:
+* enable the interupt
+```
+EIC->INTENSET.reg = pin_PA19.extint_channel << EIC_INTENSET_EXTINT_Pos;
+```  
+* wake up from sleep mode   
+```
+EIC->WAKEUP.reg = pin_PA19.extint_channel << EIC_WAKEUP_WAKEUPEN_Pos;
+```  
+* configure how interrupt is activated  
+Does the interrupt occur on the rising, falling edge..or both?  Or does it happen when the logical level voltage invokes a HIGH(1) or a LOW(0)?  We're going to trigger an interrupt on HIGH.
+
   
 
