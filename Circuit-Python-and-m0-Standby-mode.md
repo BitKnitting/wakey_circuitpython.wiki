@@ -1,6 +1,11 @@
 # Goal
 Port Arduino IDE's attachInterrupt to CircuitPython.  Verify using code.py to call the c module I wrote to put the chip into standby mode and then exit standby mode on a LOW interrupt on pin D12.  The hardware is the Itsy Bitsy m0 Express.  I am modifying CircuitPython rc0.
 
+# CHALLENGE
+Arduino code works.  This leads me to believe the registry setup to get out of standby mode via an external interrupt is correct.
+
+The Circuit Python code does not work.  As I see it, the code does the same registry setup.  Has the same external event handler...but something is amiss.  Right now I can't find it?
+
 
 # The Code
 * [my Arduino library "replacement" for attachInterrupt](https://github.com/BitKnitting/wakey_circuitpython/blob/master/Arduino/ExtInt_lib/Extint_lib.cpp)
