@@ -37,7 +37,12 @@ void turn_on_cpu_interrupt(uint8_t eic_channel) {
     NVIC_EnableIRQ(EIC_IRQn);
 }  
 ```  
-The only thing missing is setting the priority.  (also - why is eic_channel passed in?)
+The only thing missing is setting the priority.  @sommersoft answered my question on Adafruit's discord forum:  
+  
+**Q: why is eic_channel passed in?**  
+A:   _The functions in 'peripherals/samd' are designed to be standard API across both the SAMD21 and SAMD51. The SAMD21 only has a single EIC_IRQn, whereas the SAMD51 has one IRQ per EIC channel (EIC_0_IRQn, EIC_1_IRQn, ...)._
+
+A: The functions in 'peripherals/samd' are designed to be standard API across both the SAMD21 and SAMD51. The SAMD21 only has a single EIC_IRQn, whereas the SAMD51 has one IRQ per EIC channel (EIC_0_IRQn, EIC_1_IRQn, ...).
   
 ## Enable EIC
 ```  
