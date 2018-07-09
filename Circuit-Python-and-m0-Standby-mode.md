@@ -1,7 +1,11 @@
-# The Challenge
-I run my outdoor projects on a solar/rechargeable battery setup.  I want to use Circuitpython with [Adafruit's Itsy Bitsy m0 Express](https://www.adafruit.com/product/3727) instead of the Arduino IDE.  Circuitpython does not support low power use (i.e.: putting the SamD21 in standby mode).
-# The Exploration
-I was able to extract Arduino's attachInterrupt() code into a library call its methods within an Arduino IDE script (.ino file).  By doing this, I am able to familiarize/solidify my knowledge on the steps needed to be taken to have the Itsy Bitsy wake up when an interrupt happens.
+
+
+
+# The Code
+* [my Arduino library "replacement" for attachInterrupt](https://github.com/BitKnitting/wakey_circuitpython/blob/master/Arduino/ExtInt_lib/Extint_lib.cpp)
+* [my Circuit Python C module similar to attachInterrupt](https://github.com/BitKnitting/wakey_circuitpython/blob/master/src/mymodule.c)
+* [my .ino test file](
+* [my code.py test file](https://github.com/BitKnitting/wakey_circuitpython/blob/master/src/code.py)https://github.com/BitKnitting/wakey_circuitpython/blob/master/Arduino/iterrupt_test_extint/iterrupt_test_extint.ino)
 # The setup
 The code to explore breaking out of sleep on an interrupt:
 * uses Arduino GPIO pin 12 / Circuitpython pin D12
