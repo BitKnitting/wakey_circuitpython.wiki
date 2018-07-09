@@ -108,6 +108,15 @@ void EIC_Handler(void)
   }
 }
 ```
+The two important things that happen within the external interrupt handler:
+* A callback can be called.
+* The Interrupt Flag Status (INTFLAG), which gets set when the LOW or HIGH is detected is cleared.  For our exploration, we'll not use a callback.  The INTFLAG that needs to be cleared is external interrupt 3.  I simplified my Arduino library:  
+```
+void EIC_Handler(void)
+{
+  EIC->INTFLAG.reg = inMask;
+}
+
 ## Go To Sleep
 Now the m0 can be put into standby.  When a LOW is triggered on pin 12 (Arduino) or D12 (CircuitPython), the code should continue to run after the standby code.
 
