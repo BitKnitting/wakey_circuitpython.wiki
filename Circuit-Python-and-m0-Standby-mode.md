@@ -1,4 +1,5 @@
-
+# Goal
+Port Arduino IDE's attachInterrupt to CircuitPython.  Verify using code.py to call the c module I wrote to put the chip into standby mode and then exit standby mode on a LOW interrupt on pin D12.  The hardware is the Itsy Bitsy m0 Express.  I am modifying CircuitPython rc0.
 
 
 # The Code
