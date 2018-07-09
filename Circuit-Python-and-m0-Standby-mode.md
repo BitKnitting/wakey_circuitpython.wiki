@@ -1,6 +1,40 @@
-Time to take an exotic vacation...this time, to a (technology) land far, far away from anything I know and understand...but...the urge to go is irresistible!  You see, I want to use the sun and a fairly small battery to power my outdoor devices that use either Adafruit's feather or itsy bitsy m0 express.  Circuitpython is quickly becoming one of my best friends...Wouldn't it be great if we could say to Circuit Python - hey - please use the least amount of power as possible.  Right now we can't.  But as we all know, challenges bring (learning) opportunities...and hence my (at many times bumbling) journey to travel to a first step, putting the m0 into standby mode and waking on an interrupt.  After a rest at this beautiful stage, perhaps we'll travel on to turning off more of the peripherals and ICs.  Until...until...wow!  Let the sun in and lower that power!!!
+# The Challenge
+I run my outdoor projects on a solar/rechargeable battery setup.  I want to use Circuitpython with [Adafruit's Itsy Bitsy m0 Express](https://www.adafruit.com/product/3727) instead of the Arduino IDE.  Circuitpython does not support low power use (i.e.: putting the SamD21 in standby mode).
+# The Exploration
+I was able to extract Arduino's attachInterrupt() code into a library call its methods within an Arduino IDE script (.ino file).  By doing this, I am able to familiarize/solidify my knowledge on the steps needed to be taken to have the Itsy Bitsy wake up when an interrupt happens.
+# The setup
+The code to explore breaking out of sleep on an interrupt:
+* uses Arduino GPIO pin 12 / Circuitpython pin D12
+* responds to a change of HIGH and LOW.  Through my testing as well as comments that seemed a bit vague to me until I tested, I found the EIC does not need a GCLK set up as long as the interrupt response expects either a HIGH or LOW.  RISING, FALLING, CHANGE...are not considered.
+# The Steps
+## Setup the NVIC
   
-Before we begin this journey, I should warn you I have no formal training.  If you do and you read stuff that I could "do better" PLEASE let me know - "happyday_mjohnson" "at" "gmail.com".  If you know as much as I do, please join this excursion.
+```
+NVIC_DisableIRQ(EIC_IRQn);
+NVIC_ClearPendingIRQ(EIC_IRQn);
+NVIC_SetPriority(EIC_IRQn, 0);
+NVIC_EnableIRQ(EIC_IRQn);
+```
+### Note on Circuitpython Source
+.../peripherals/samd/external_interrupts.c has the function:   
+  
+```
+
+* Itsy Bitsy m0 Express
+* Arduino IDE
+I will be adapting Arduino's attachInterrupt() to test breaking out of the m0's sleep mode when an external interrupt happens on a pin. I was able to extract the code and get it to work within an Arduino library running on [Adafruit's Itsy Bitsy m0 Express](https://www.adafruit.com/product/3727).
+
+# Resources
+* [Sam D21 datasheet](https://github.com/BitKnitting/wakey_circuitpython/blob/master/docs/Atmel-42181-SAM-D21_Datasheet.pdf)
+* [Arduino core attachInterrupt source]( 
+
+# Preparing For Sleep
+Before going into standby mode, the m0 and peripherals need to be set up.
+## Preparing the NVIC
+The NVIC (Nested Vector Interrupt Controller) needs to be told the  EIC (External Interrupt Controller)
+We also need to let the NVIC (Nested Vector Interrupt Controller) to connect the hw part with the sw.
+<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/NVIC.png" alt="from youtube video: https://www.youtube.com/watch?v=jP1JymlHUtc&index=17&list=PLPW8O6W-1chwyTzI3BHwBLbGQoPFxPAPM" width=350></p> 
+
 # The Source Code
 * [The circuitpython c module (mymodule.c)](https://github.com/BitKnitting/wakey_circuitpython/blob/master/src/mymodule.c)
 * [The circuitpython code I used - code.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/src/code.py)
