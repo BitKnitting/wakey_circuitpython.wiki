@@ -131,7 +131,8 @@ void EIC_Handler(void)
 {
   EIC->INTFLAG.reg = inMask;
 }
-
+```  
+  
 ## Go To Sleep
 Now the m0 can be put into standby.  When a LOW is triggered on pin 12 (Arduino) or D12 (CircuitPython), the code should continue to run after the standby code.
 
