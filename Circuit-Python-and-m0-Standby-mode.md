@@ -5,7 +5,7 @@ Port Arduino IDE's attachInterrupt to CircuitPython.  Verify using code.py to ca
 # The Code
 * [my Arduino library "replacement" for attachInterrupt](https://github.com/BitKnitting/wakey_circuitpython/blob/master/Arduino/ExtInt_lib/Extint_lib.cpp)
 * [my Circuit Python C module similar to attachInterrupt](https://github.com/BitKnitting/wakey_circuitpython/blob/master/src/mymodule.c)
-* [my .ino test file](
+* [my .ino test file](https://github.com/BitKnitting/wakey_circuitpython/blob/master/Arduino/iterrupt_test_extint/iterrupt_test_extint.ino)
 * [my code.py test file](https://github.com/BitKnitting/wakey_circuitpython/blob/master/src/code.py)https://github.com/BitKnitting/wakey_circuitpython/blob/master/Arduino/iterrupt_test_extint/iterrupt_test_extint.ino)
 # The setup
 The code to explore breaking out of sleep on an interrupt:
