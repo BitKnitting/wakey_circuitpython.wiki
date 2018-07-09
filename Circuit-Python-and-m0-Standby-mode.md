@@ -86,6 +86,28 @@ EIC->CONFIG[config_index].reg |= EIC_CONFIG_SENSE0_LOW_Val << position;
 EIC->INTENSET.reg = EIC_INTENSET_EXTINT(extint_mask);
 ```
 Note: The extint_mask was figured out earlier.
+## Set up the EIC Interrupt Handler
+I found the trigger does not occur unless the external interrupt handler is present.  Here is the one I copied from attachInterrupt:  
+  
+```
+void EIC_Handler(void)
+{
+  // Calling the routine directly from -here- takes about 1us
+  // Depending on where you are in the list it will take longer
+
+  // Loop over all enabled interrupts in the list
+  for (uint32_t i=0; i<nints; i++)
+  {
+    if ((EIC->INTFLAG.reg & ISRlist[i]) != 0)
+    {
+      // Call the callback function
+      //ISRcallback[i]();
+      // Clear the interrupt
+      EIC->INTFLAG.reg = ISRlist[i];
+    }
+  }
+}
+```
 ## Go To Sleep
 Now the m0 can be put into standby.  When a LOW is triggered on pin 12 (Arduino) or D12 (CircuitPython), the code should continue to run after the standby code.
 
