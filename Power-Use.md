@@ -2,8 +2,13 @@ Arduino program I ran is here....
 
 * itsy bitsy m0 plugged into Mac's USB.  Dotstar fades in and out of green.
 ```
-Voltage: 4.81V | Current: 12.20 mA | Power: 0.06 W
+Voltage: 4.81V | Current: ~12.20 - ~12.90 mA | Power: 0.06 W
 ```
+* in standby mode.
+```
+Voltage: 5.02V | Current: ~1.70 - ~2.90 mA | Power: 0.01 W
+```
+
 * same as above.  Dotstar turned off.
 ```
 import board
