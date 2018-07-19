@@ -4,11 +4,14 @@ Arduino program I ran is here....
 ```
 Voltage: 4.81V | Current: ~12.20 - ~12.90 mA | Power: 0.06 W
 ```
-* in standby mode.
+* in standby mode.  
 ```
 Voltage: 5.02V | Current: ~1.70 - ~2.90 mA | Power: 0.01 W
 ```
-
+* In standby mode, ```new_status_color(BLACK);```  
+```
+Voltage: 5.02V | Current: 1.70 mA | Power: 0.01 W
+```
 * same as above.  Dotstar turned off.
 ```
 import board
