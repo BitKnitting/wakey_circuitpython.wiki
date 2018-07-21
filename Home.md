@@ -1,7 +1,61 @@
 I wrote the LowPower module for CircuitPython so that I can put the Itsy Bitsy m0 Express into standby mode and then wake up through an external interrupt.  My goal is to extend the battery life of a gardening device I am building.  
   
 The LowPower module was coded as a way to learn how to write a CircuitPython module extension.  I ended up implementing a ```sleep()``` function instead of thinking through implementing a Python class or how sleeping and then waking up through an interrupt or an alarm should fit within CircuitPython's module/class structure.  
-# Writing a Python Module in C
-## Resources
+# Resources
 * The [micropython documentation has an excellent section](http://micropython-dev-docs.readthedocs.io/en/latest/adding-module.html) on writing a module.
-* The CircuitPython source.
+* Follow [Dan Halbert's "Build CircuitPython" tutorial](https://learn.adafruit.com/building-circuitpython/build-circuitpython).  This gets a fork of the CircuitPython source on our local machine.
+  * Note: I did this prior to v 3 was finalized.  The build I used was tagged 3.0.0-rc.0.
+# The Python Script
+Our goal is to tell the m0 to go to sleep within a CircuitPython script.  When this happens, the script stops executing.  A pin chosen as the interrupt changes the state of the pin from LOW to HIGH.  When this happens, the m0 wakes up and the script continues.  
+```
+import board
+from digitalio import DigitalInOut, Direction
+import lowpower
+import time
+# put the m0 to sleep on pin D12
+lowpower.sleep(board.D12)
+# This part of the script runs after the D12 pin goes from LOW to HIGH
+led = DigitalInOut(board.D13)
+led.direction = Direction.OUTPUT
+on = True
+# Blink on for 200 ms 5 times.
+for i in range(10):
+    led.value = on
+    time.sleep(.2)
+    on = not on
+```
+# The C code
+I break the C code into two aspects:
+* The module extension - this is the goop every CircuitPython module sets up to map the Python object model to C.
+* The sleep() function - the function that sets up the interrupt to wake up when the pin changes state from LOW to HIGH and puts the m0 into standby mode.
+## Totally Useful for GDB Debugging
+While debugging with GDB, I found surrounding the source with (at the top):   
+```
+#pragma GCC push_options
+#pragma GCC optimize ("O0")  
+```  
+and (at the bottom):  
+```
+#pragma GCC pop_options
+```  
+To be super helpful.  By adding these pragma statements, optimizations were turned off within my C code.  YIPPEE!
+
+## The Module Extension
+The core of the module extension:  
+```
+/*
+* lowpower module
+*/
+// Dictionary of globals
+STATIC const mp_map_elem_t LowPower_modules_globals_table[] = {
+    { MP_OBJ_NEW_QSTR(MP_QSTR___name__), MP_OBJ_NEW_QSTR(MP_QSTR_lowpower) },
+    { MP_OBJ_NEW_QSTR(MP_QSTR_sleep), (mp_obj_t)&sleep_obj },
+};
+STATIC MP_DEFINE_CONST_DICT(lowpower_module_globals, lowpower_module_globals_table);
+// Define the module
+const mp_obj_module_t lowpower_module = {
+    .base = { &mp_type_module },
+    .globals = (mp_obj_dict_t*)&lowpower_module_globals,
+};  
+```
+
