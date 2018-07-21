@@ -1,9 +1,7 @@
-The goal of this project is to:
-* Extend Circuit Python to include:
-1. Go to Sleep.  Wake up when an external interrupt is detected.
-2. Go to Sleep.  Wake up at a certain time (e.g.: 4AM every morning).
-* Learn how to extend Circuit Python with a C module.  
-I haven't done this before.  I have been "trapped" into using Arduino libraries, like the very nice [RTC_Zero library](https://github.com/arduino-libraries/RTCZero).  
-Non-goals include:
-* Coming up with a clean architecture.  Right now I want to use CircuitPython on the [moisture and watering pucks](https://github.com/BitKnitting/should_I_water/wiki).
-* Getting to a robust build for "the masses."  This effort is for learning, sharing, and improving my projects.
+I wrote the LowPower module for CircuitPython so that I can put the Itsy Bitsy m0 Express into standby mode and then wake up through an external interrupt.  My goal is to extend the battery life of a gardening device I am building.  
+  
+The LowPower module was coded as a way to learn how to write a CircuitPython module extension.  I ended up implementing a ```sleep()``` function instead of thinking through implementing a Python class or how sleeping and then waking up through an interrupt or an alarm should fit within CircuitPython's module/class structure.  
+# Writing a Python Module in C
+## Resources
+* The [micropython documentation has an excellent section](http://micropython-dev-docs.readthedocs.io/en/latest/adding-module.html) on writing a module.
+* The CircuitPython source.
