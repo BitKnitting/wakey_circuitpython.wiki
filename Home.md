@@ -1,6 +1,6 @@
-I wrote the LowPower module for CircuitPython so that I can put the Itsy Bitsy m0 Express into standby mode and then wake up through an external interrupt.  My goal is to extend the battery life of a gardening device I am building.  
+I wrote the lowpower module for CircuitPython so that I can put the Itsy Bitsy m0 Express into standby mode and then wake up through an external interrupt.  My goal is to extend the battery life of a gardening device I am building.  
   
-The LowPower module was coded as a way to learn how to write a CircuitPython module extension.  I ended up implementing a ```sleep()``` function instead of thinking through implementing a Python class or how sleeping and then waking up through an interrupt or an alarm should fit within CircuitPython's module/class structure.  
+The lowpower module was coded as a way to learn how to write a CircuitPython module extension.  I ended up implementing a ```sleep()``` function instead of thinking through implementing a Python class or how sleeping and then waking up through an interrupt or an alarm should fit within CircuitPython's module/class structure.  
 # Resources
 * The [micropython documentation has an excellent section](http://micropython-dev-docs.readthedocs.io/en/latest/adding-module.html) on writing a module.
 * Follow [Dan Halbert's "Build CircuitPython" tutorial](https://learn.adafruit.com/building-circuitpython/build-circuitpython).  This gets a fork of the CircuitPython source on our local machine.
@@ -28,8 +28,11 @@ for i in range(10):
 I break the C code into two aspects:
 * The module extension - this is the goop every CircuitPython module sets up to map the Python object model to C.
 * The sleep() function - the function that sets up the interrupt to wake up when the pin changes state from LOW to HIGH and puts the m0 into standby mode.
-## Totally Useful for GDB Debugging
-While debugging with GDB, I found surrounding the source with (at the top):   
+## Debugging
+```
+make BOARD=itsybitsy_m0_express DEBUG=1
+```
+Adding (at the top):   
 ```
 #pragma GCC push_options
 #pragma GCC optimize ("O0")  
@@ -38,7 +41,7 @@ and (at the bottom):
 ```
 #pragma GCC pop_options
 ```  
-To be super helpful.  By adding these pragma statements, optimizations were turned off within my C code.  YIPPEE!
+Turns off the C compiler optimizer.  This way I can match up the source code lines with GDB.
 
 ## The Module Extension
 The core of the module extension:  
