@@ -5,6 +5,7 @@ The lowpower module was coded as a way to learn how to write a CircuitPython mod
 * The [micropython documentation has an excellent section](http://micropython-dev-docs.readthedocs.io/en/latest/adding-module.html) on writing a module.
 * Follow [Dan Halbert's "Build CircuitPython" tutorial](https://learn.adafruit.com/building-circuitpython/build-circuitpython).  This gets a fork of the CircuitPython source on our local machine.
   * Note: I did this prior to v 3 was finalized.  The build I used was tagged 3.0.0-rc.0.
+* [Debugging the SAMD21 with GDB](https://learn.adafruit.com/debugging-the-samd21-with-gdb/overview)
 # The Python Script
 Our goal is to tell the m0 to go to sleep within a CircuitPython script.  When this happens, the script stops executing.  A pin chosen as the interrupt changes the state of the pin from LOW to HIGH.  When this happens, the m0 wakes up and the script continues.  
 ```
@@ -29,8 +30,10 @@ I break the C code into two aspects:
 * The module extension - this is the goop every CircuitPython module sets up to map the Python object model to C.
 * The sleep() function - the function that sets up the interrupt to wake up when the pin changes state from LOW to HIGH and puts the m0 into standby mode.
 ## Debugging
+### make Command
 ```
 make BOARD=itsybitsy_m0_express DEBUG=1
+### Debugging With Line Numbers
 ```
 Adding (at the top):   
 ```
@@ -42,7 +45,30 @@ and (at the bottom):
 #pragma GCC pop_options
 ```  
 Turns off the C compiler optimizer.  This way I can match up the source code lines with GDB.
+### .gbinit
+.gbinit is a time saver when starting up GDB!  Thanks to Dan Halbert (Adafruit Discord) for sharing is .gbinit file.  I slightly modified and put in the directory where I make the binary.   
+```
+define jlink
+  target extended-remote :2331
+end
 
+define jload
+  jlink
+  mon reset
+  load
+  mon reset
+end
+
+define jloadc
+  jload
+  echo Starting...\n
+  continue
+end
+```
+### Finding a Word in a File
+```
+grep -r -C3 <word> .
+```
 ## The Module Extension
 The core of the module extension:  
 ```
