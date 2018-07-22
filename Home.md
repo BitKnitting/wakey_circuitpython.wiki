@@ -2,7 +2,7 @@ I wrote the lowpower module for CircuitPython so that I can put the Itsy Bitsy m
   
 The lowpower module was coded as a way to learn how to write a CircuitPython module extension.  I ended up implementing a ```sleep()``` function instead of thinking through implementing a Python class or how sleeping and then waking up through an interrupt or an alarm should fit within CircuitPython's module/class structure.  
 # Resources
-* The [micropython documentation has an excellent section](http://micropython-dev-docs.readthedocs.io/en/latest/adding-module.html) on writing a module.
+* The [micropython documentation has an excellent section](http://micropython-dev-docs.readthedocs.io/en/latest/adding-module.html) on writing a module.  If you are following along, you'll want to understand/follow the steps outlined.
 * Follow [Dan Halbert's "Build CircuitPython" tutorial](https://learn.adafruit.com/building-circuitpython/build-circuitpython).  This gets a fork of the CircuitPython source on our local machine.
   * Note: I did this prior to v 3 was finalized.  The build I used was tagged 3.0.0-rc.0.
 * [Debugging the SAMD21 with GDB](https://learn.adafruit.com/debugging-the-samd21-with-gdb/overview)
