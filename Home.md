@@ -7,7 +7,7 @@ The lowpower module was coded as a way to learn how to write a CircuitPython mod
   * Note: I did this prior to v 3 was finalized.  The build I used was tagged 3.0.0-rc.0.
 * [Debugging the SAMD21 with GDB](https://learn.adafruit.com/debugging-the-samd21-with-gdb/overview)
 # The Python Script
-[GitHub location of code.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/src/code.py)
+[GitHub location of code.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/src/code.py)  
 Our goal is to tell the m0 to go to sleep within a CircuitPython script.  When this happens, the script stops executing.  A pin chosen as the interrupt changes the state of the pin from LOW to HIGH.  When this happens, the m0 wakes up and the script continues.  
 ```
 import board
@@ -27,6 +27,7 @@ for i in range(10):
     on = not on
 ```
 # The C code
+[GitHub location of lowpower.c](https://github.com/BitKnitting/wakey_circuitpython/blob/master/src/lowpower.c)  
 I break the C code into two aspects:
 * The module extension - this is the goop every CircuitPython module sets up to map the Python object model to C.
 * The sleep() function - the function that sets up the interrupt to wake up when the pin changes state from LOW to HIGH and puts the m0 into standby mode.
