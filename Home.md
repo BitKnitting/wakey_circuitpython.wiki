@@ -48,7 +48,7 @@ and (at the bottom):
 ```  
 Turns off the C compiler optimizer.  This way I can match up the source code lines with GDB.
 ### .gdbinit
-.gdbinit is a time saver when starting up GDB!  Thanks to Dan Halbert (Adafruit Discord) for sharing is .gbinit file.  I slightly modified and put in the directory where I make the binary.   
+.gdbinit is a time saver when starting up GDB!  Thanks to Dan Halbert (Adafruit Discord) for sharing his .gbinit file.  I slightly modified and put in the directory where I make the binary.   
 ```
 define jlink
   target extended-remote :2331
