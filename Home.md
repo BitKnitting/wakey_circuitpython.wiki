@@ -110,25 +110,56 @@ const mp_obj_module_t lowpower_module = {
     .globals = (mp_obj_dict_t*)&lowpower_module_globals,
 };  
 ```
-## The sleep() Function
-* Save current draw by turning off the RGB LED.   
+## The sleep() Function  
 ```
-new_status_color(BLACK);  
-```
-*TBD: Is there something more that needs to be done to stop the RGB LED from using any current?*  
-*TBD: There is also BOD33 and some other stuff that could be twiddled to minimized current draw?*
-* Tell NVIC we'll be using an external interrupt.  The priority was set to 0 since the Arduino library
-  (rtc_zero) and others did this.  
-```
+STATIC void go_to_sleep() {
+
+  __DSB(); // Complete any pending buffer writes.
+  SCB->SCR |= SCB_SCR_SLEEPDEEP_Msk;
+  __WFI();
+}
+
+
+STATIC mp_obj_t  sleep(mp_obj_t pin_in) {
+  // What other things should we do to lower current draw by peripherals?
+  new_status_color(BLACK);
+  // Get the pin that was passed in (e.g.: D12)
+  assert_pin(pin_in,false);
+  mcu_pin_obj_t *pin = MP_OBJ_TO_PTR(pin_in);
+  assert_pin_free(pin);
+  digitalio_digitalinout_obj_t int_pin;
+  common_hal_digitalio_digitalinout_construct(&int_pin, pin);
+  // Tell NVIC we'll be using an external interrupt.
+  // We also gave it a priority of 0. We did this
+  // because "most" examples did this (e.g.: rtc_zero)
   NVIC_DisableIRQ(EIC_IRQn);
   NVIC_ClearPendingIRQ(EIC_IRQn);
   NVIC_SetPriority(EIC_IRQn, 0);
-  NVIC_EnableIRQ(EIC_IRQn);  
-```
-* Enable the EIC 
-```
+  NVIC_EnableIRQ(EIC_IRQn);
+  // Enable EIC
   EIC->CTRL.bit.ENABLE = 1;
-  while (EIC->STATUS.bit.SYNCBUSY != 0) {}  
-```
-* Enable the pin to wakeup when in standby mode.
+  while (EIC->STATUS.bit.SYNCBUSY != 0) {}
+  // Enable wakeup capability on pin
+  uint8_t extint_channel = int_pin.pin->extint_channel;
+  uint32_t extint_mask = 1 << extint_channel;
+  EIC->WAKEUP.reg |= extint_mask;
+  // Set the pin to LOW
+  gpio_set_pin_pull_mode(int_pin.pin->pin,GPIO_PULL_DOWN);
+  // Set the PMUX pin function to "EIC"
+  gpio_set_pin_function(int_pin.pin->pin, GPIO_PIN_FUNCTION_A);
+  // Configure the pin to trigger when pin goes from LOW to HIGH
+  uint8_t config_index = extint_channel / 8;
+  uint8_t position = (extint_channel % 8) * 4;
+  // Reset sense mode
+  EIC->CONFIG[config_index].reg &=~ (EIC_CONFIG_SENSE0_Msk << position);
+  // Configure to trigger when 3.3V applied to pin.
+  // Testing led me to use EIC_CONFIG_SENSE0_LOW_VAL.
+  EIC->CONFIG[config_index].reg |= EIC_CONFIG_SENSE0_LOW_Val << position;
+  // Enable the interrupt
+  EIC->INTENSET.reg = EIC_INTENSET_EXTINT(extint_mask);
 
+  // Safe and restful sleep...
+  go_to_sleep();
+  return mp_const_none;
+}
+```
