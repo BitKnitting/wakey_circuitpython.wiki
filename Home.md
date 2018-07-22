@@ -66,6 +66,32 @@ jload
 ```
 grep -r -C3 <word> .
 ```
+### Pin Data Structures
+```
+.../circuitpython/ports/atmel-samd/common-hal/digitalio/DigitalInOut.h:
+
+typedef struct {
+    mp_obj_base_t base;
+    const mcu_pin_obj_t * pin;
+    bool output;
+    bool open_drain;
+} digitalio_digitalinout_obj_t;
+
+.../circuitpython/ports/atmel-samd/common-hal/microcontroller/Pin.h:
+typedef struct {
+    mp_obj_base_t base;
+    qstr name;
+    uint8_t pin;
+    bool has_extint:1;
+    uint8_t extint_channel:7;
+    bool has_touch:1;
+    uint8_t touch_y_line:7; // 0 - 15. Assumed to be Y channel.
+    uint8_t adc_input[NUM_ADC_PER_PIN];
+    pin_timer_t timer[NUM_TIMERS_PER_PIN];
+    pin_sercom_t sercom[NUM_SERCOMS_PER_PIN];
+} mcu_pin_obj_t;
+```
+
 ## The Module Extension
 The core of the module extension:  
 ```
