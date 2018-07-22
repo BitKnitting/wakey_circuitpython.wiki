@@ -58,4 +58,25 @@ const mp_obj_module_t lowpower_module = {
     .globals = (mp_obj_dict_t*)&lowpower_module_globals,
 };  
 ```
+## The sleep() Function
+* Save current draw by turning off the RGB LED.   
+```
+new_status_color(BLACK);  
+```
+*TBD: Is there something more that needs to be done to stop the RGB LED from using any current?*  
+*TBD: There is also BOD33 and some other stuff that could be twiddled to minimized current draw?*
+* Tell NVIC we'll be using an external interrupt.  The priority was set to 0 since the Arduino library
+  (rtc_zero) and others did this.  
+```
+  NVIC_DisableIRQ(EIC_IRQn);
+  NVIC_ClearPendingIRQ(EIC_IRQn);
+  NVIC_SetPriority(EIC_IRQn, 0);
+  NVIC_EnableIRQ(EIC_IRQn);  
+```
+* Enable the EIC 
+```
+  EIC->CTRL.bit.ENABLE = 1;
+  while (EIC->STATUS.bit.SYNCBUSY != 0) {}  
+```
+* Enable the pin to wakeup when in standby mode.
 
