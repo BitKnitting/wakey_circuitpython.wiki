@@ -45,8 +45,8 @@ and (at the bottom):
 #pragma GCC pop_options
 ```  
 Turns off the C compiler optimizer.  This way I can match up the source code lines with GDB.
-### .gbinit
-.gbinit is a time saver when starting up GDB!  Thanks to Dan Halbert (Adafruit Discord) for sharing is .gbinit file.  I slightly modified and put in the directory where I make the binary.   
+### .gdbinit
+.gdbinit is a time saver when starting up GDB!  Thanks to Dan Halbert (Adafruit Discord) for sharing is .gbinit file.  I slightly modified and put in the directory where I make the binary.   
 ```
 define jlink
   target extended-remote :2331
@@ -59,11 +59,8 @@ define jload
   mon reset
 end
 
-define jloadc
-  jload
-  echo Starting...\n
-  continue
-end
+jload
+
 ```
 ### Finding a Word in a File
 ```
