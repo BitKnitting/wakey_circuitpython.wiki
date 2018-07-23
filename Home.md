@@ -36,9 +36,9 @@ I break the C code into two aspects:
 ### make Command
 ```
 make BOARD=itsybitsy_m0_express DEBUG=1
-```
+```  
 ### Debugging With Line Numbers
-```
+
 Adding (at the top):   
 ```
 #pragma GCC push_options
