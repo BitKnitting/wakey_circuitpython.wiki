@@ -94,6 +94,7 @@ grep -r -C3 <word> .
 
 cd {my path goop}/circuitpython/ports/atmel-samd
 ```
+To run: ```. chd.sh```
 ### Pin Data Structures
 ```
 .../circuitpython/ports/atmel-samd/common-hal/digitalio/DigitalInOut.h:
