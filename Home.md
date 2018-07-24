@@ -66,9 +66,33 @@ end
 jload
 
 ```
+### RGB Indicator
+[From Adafruit's documentation](https://learn.adafruit.com/welcome-to-circuitpython/troubleshooting#circuitpython-rgb-status-light-18-9):
+#### Status
+* steady GREEN: code.py (or code.txt, main.py, or main.txt) is running
+* pulsing GREEN: code.py (etc.) has finished or does not exist
+* YELLOW: Circuit Python is in safe mode: it crashed and restarted
+* WHITE: REPL is running
+* BLUE: Circuit Python is starting up  
+#### Error
+*Colors with multiple flashes following indicate a Python exception and then indicate the line number of the error. The color of the first flash indicates the type of error:*
+* GREEN: IndentationError
+* CYAN: SyntaxError
+* WHITE: NameError
+* ORANGE: OSError
+* PURPLE: ValueError
+* YELLOW: other error  
+*These are followed by flashes indicating the line number, including place value. WHITE flashes are thousands' place, BLUE are hundreds' place, YELLOW are tens' place, and CYAN are one's place. So for example, an error on line 32 would flash YELLOW three times and then CYAN two times. Zeroes are indicated by an extra-long dark gap.*  
+
 ### Finding a Word in a File
 ```
 grep -r -C3 <word> .
+```
+### Useful Shell commands
+```
+/usr/local/bin/chd.sh
+
+cd {my path goop}/circuitpython/ports/atmel-samd
 ```
 ### Pin Data Structures
 ```
