@@ -18,7 +18,7 @@ brew install openocd --HEAD
 ```  
 at the Bash command line.
 ## Get the Config File Ready
-Once we plug in the board, we’ll be running openocd starting with the [atmel_samd21_xplained_pro.cfg] (https://github.com/arduino/OpenOCD/blob/master/tcl/board/atmel_samd21_xplained_pro.cfg).    
+Once we plug in the board, we’ll be running openocd starting with the [atmel_samd21_xplained_pro.cfg(https://github.com/arduino/OpenOCD/blob/master/tcl/board/atmel_samd21_xplained_pro.cfg).    
 
 ```
 #
