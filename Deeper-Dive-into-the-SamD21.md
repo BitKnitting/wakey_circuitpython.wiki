@@ -151,21 +151,7 @@ For the server, open a terminal window at the folder where the projects are loca
  ```
  $ arm-none-eabi-gdb AtmelStart.elf
  ```
- connect to the GDB server:    
-   
- ```
- target extended-remote localhost:3333  
- ```      
-   
- do some more GDB command goo:     
-   
- ```
- monitor halt reset  
- load     
- run    
- ```
- …and other stuff, like setting breakpoints…..
-
+Assuming .gdbinit can be found, we are now connected to the OpenOCD GDB Server on the Xplained Pro and ready to set breakpoints.  Let the fun begin? continue?
    
 
 
