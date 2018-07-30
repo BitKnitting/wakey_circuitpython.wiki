@@ -81,18 +81,26 @@ We’ll grab our first project from [the Atmel START page](http://start.atmel.co
 ```
 # Modify the Makefile
 ## Correct Paths
-make won’t run unless you open up gcc/Makefile and change the paths to include ../ , e.g.:    
+Ugh.. I'm just learning the make.  Very powerful.  But it will take time to be fluent!  The challenge was the auto generated makefile that Atmel puts into the gcc folder doesn't work without tweaks.  I ended up running from the gcc folder and made the following changes:
+* Where the vpath statements are, I added:  
   
 ```
-testSUB_DIRS +=  \
- \
-../samd21a/gcc/gcc \
-../hpl/dmac \
-../hal/src \
+vpath % ../
+vpath %.o ../
+```  
+* Modified:   
+  
 ```
-* Go into the gcc folder and type ```make```.
-## Add Debug Optimizations
-The rules in the Makefile do not favor putting all the symbol goodness available for debugging:  
+ %.o: %.c
+	@echo Building file: $<
+	@echo ARM/GNU C Compiler
+	$(QUOTE)arm-none-eabi-gcc$(QUOTE) -x c -mthumb -DDEBUG -Os -ffunction-sections -mlong-calls -g3 -Wall -c -std=gnu99 \
+-D__SAMD21J18A__ -mcpu=cortex-m0plus  \
+-I"../" -I"../config" -I"../examples" -I"../hal/include" -I"../hal/utils/include" -I"../hpl/core" -I"../hpl/dmac" -I"../hpl/gclk" -I"../hpl/pm" -I"../hpl/port" -I"../hpl/sysctrl" -I"../hpl/systick" -I"../hri" -I"../" -I"../CMSIS/Include" -I"../samd21a/include"  \
+-MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"  -o "$@" "$<"
+	@echo Finished building: $< 
+```  
+to:   
   
 ```
 %.o: %.c
@@ -100,7 +108,19 @@ The rules in the Makefile do not favor putting all the symbol goodness available
 	@echo ARM/GNU C Compiler
 	$(QUOTE)arm-none-eabi-gcc$(QUOTE) -x c -mthumb -DDEBUG -Os -ffunction-sections -mlong-calls -g3 -Wall -c -std=gnu99 \
 -D__SAMD21J18A__ -mcpu=cortex-m0plus  \
+-I"../" -I"../config" -I"../examples" -I"../hal/include" -I"../hal/utils/include" -I"../hpl/core" -I"../hpl/dmac" -I"../hpl/gclk" -I"../hpl/pm" -I"../hpl/port" -I"../hpl/sysctrl" -I"../hpl/systick" -I"../hri" -I"../" -I"../CMSIS/Include" -I"../samd21a/include"  \
+-MD -MP -MF "../$(@:%.o=%.d)" -MT"../$(@:%.o=%.d)" -MT"../$(@:%.o=%.o)"  -o "../$@" "$<"
+	@echo Finished building: $<
 ```
+ie.: note the -MD -MP line - changes to the file path -> added ../ in 3 places.
+* Modified each string in OBJS_ARGS to start with ../ ... I couldn't figure a more elegant way given resolution:  
+  
+```
+$(QUOTE)arm-none-eabi-gcc$(QUOTE) -o $(OUTPUT_FILE_NAME).elf $(OBJS_AS_ARGS) -Wl,--start-group -lm -Wl,--end-group -mthumb \
+-Wl,-Map="$(OUTPUT_FILE_NAME).map" --specs=nano.specs -Wl,--gc-sections -mcpu=cortex-m0plus \
+```
+Takes in the list of strings (OBJS_AS_ARGS)...I didn't see a way to prepend ../ to each entry in the list of strings.  Oh well. 
+* Optimize for debuggng
 We’ll change -g3 to -ggdb  (NOTE:  I found [a redhat page](https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/4/html/Using_the_GNU_Compiler_Collection/debugging-options.html) that describes the -ggdb option).
 # Give Debugging the Extra Oomph
 I wasn’t able to put breakpoints within the code unless the source included GCC #pragma statements.  i.e.:   
