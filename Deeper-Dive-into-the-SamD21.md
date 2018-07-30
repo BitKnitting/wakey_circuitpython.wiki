@@ -113,13 +113,16 @@ to:
 	@echo Finished building: $<
 ```
 ie.: note the -MD -MP line - changes to the file path -> added ../ in 3 places.
-* Modified each string in OBJS_ARGS to start with ../ ... I couldn't figure a more elegant way given resolution:  
-  
+* Added NEW_OBJ_ARGS   
+```
+NEW_OBJ_ARGS := $(patsubst "%","../%",$(OBJS_AS_ARGS))
+```
+Then replace the OBJS_AS_ARGS with NEW_OBJS_ARGS.  This way, the command will look in the parent's folder.  
 ```
 $(QUOTE)arm-none-eabi-gcc$(QUOTE) -o $(OUTPUT_FILE_NAME).elf $(OBJS_AS_ARGS) -Wl,--start-group -lm -Wl,--end-group -mthumb \
 -Wl,-Map="$(OUTPUT_FILE_NAME).map" --specs=nano.specs -Wl,--gc-sections -mcpu=cortex-m0plus \
 ```
-Takes in the list of strings (OBJS_AS_ARGS)...I didn't see a way to prepend ../ to each entry in the list of strings.  Oh well. 
+
 * Optimize for debuggng
 We’ll change -g3 to -ggdb  (NOTE:  I found [a redhat page](https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/4/html/Using_the_GNU_Compiler_Collection/debugging-options.html) that describes the -ggdb option).
 # Give Debugging the Extra Oomph
