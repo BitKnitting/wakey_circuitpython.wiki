@@ -1,0 +1,1 @@
+On to blinking an LED.  As noted in the [Xplained Pro User's Guide 4.2.3]
