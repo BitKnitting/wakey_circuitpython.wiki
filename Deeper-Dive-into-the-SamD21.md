@@ -80,8 +80,7 @@ We’ll grab our first project from [the Atmel START page](http://start.atmel.co
 <nested path goo>/Learning_Stuff/embedded_systems/Xplained_first_look/AtomStart
 ```
 # Modify the Makefile
-## Correct Paths
-Ugh.. I'm just learning the make.  Very powerful.  But it will take time to be fluent!  The challenge was the auto generated makefile that Atmel puts into the gcc folder doesn't work without tweaks.  I ended up running from the gcc folder and made the following changes:
+The Makefile provided by Atmel needs modifications before running make:
 * Where the vpath statements are, I added:  
   
 ```
@@ -113,15 +112,18 @@ to:
 	@echo Finished building: $<
 ```
 ie.: note the -MD -MP line - changes to the file path -> added ../ in 3 places.
-* Added NEW_OBJ_ARGS   
+* Evolved OBJ_AS_ARGS  
+First I renamed OBJ_AS_ARGS to ORIGINAL_OBS_AS_ARGS :  
+  
+ORIGINAL_OBJS_AS_ARGS +=  \
+"hal/src/hal_io.o" \
+"saml21b/gcc/system_saml21.o" \
+```  
+Then added:
 ```
-NEW_OBJ_ARGS := $(patsubst "%","../%",$(OBJS_AS_ARGS))
+OBJ_AS_ARGS := $(patsubst "%","../%",$(ORIGINAL_OBJS_AS_ARGS))
 ```
-Then replace the OBJS_AS_ARGS with NEW_OBJS_ARGS.  This way, the command will look in the parent's folder.  
-```
-$(QUOTE)arm-none-eabi-gcc$(QUOTE) -o $(OUTPUT_FILE_NAME).elf $(OBJS_AS_ARGS) -Wl,--start-group -lm -Wl,--end-group -mthumb \
--Wl,-Map="$(OUTPUT_FILE_NAME).map" --specs=nano.specs -Wl,--gc-sections -mcpu=cortex-m0plus \
-```
+
 
 * Optimize for debuggng
 We’ll change -g3 to -ggdb  (NOTE:  I found [a redhat page](https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/4/html/Using_the_GNU_Compiler_Collection/debugging-options.html) that describes the -ggdb option).
