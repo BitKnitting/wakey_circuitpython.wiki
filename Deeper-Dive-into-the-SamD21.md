@@ -113,8 +113,9 @@ to:
 ```
 ie.: note the -MD -MP line - changes to the file path -> added ../ in 3 places.
 * Evolved OBJ_AS_ARGS  
-First I renamed OBJ_AS_ARGS to ORIGINAL_OBS_AS_ARGS :  
+First I renamed OBJS_AS_ARGS to ORIGINAL_OBS_AS_ARGS :  
   
+```
 ORIGINAL_OBJS_AS_ARGS +=  \
 "hal/src/hal_io.o" \
 "saml21b/gcc/system_saml21.o" \
@@ -128,7 +129,7 @@ OBJ_AS_ARGS := $(patsubst "%","../%",$(ORIGINAL_OBJS_AS_ARGS))
 * Optimize for debuggng
 We’ll change -g3 to -ggdb  (NOTE:  I found [a redhat page](https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/4/html/Using_the_GNU_Compiler_Collection/debugging-options.html) that describes the -ggdb option).
 # Give Debugging the Extra Oomph
-I wasn’t able to put breakpoints within the code unless the source included GCC #pragma statements.  i.e.:   
+I wasn’t able to put breakpoints within the code unless the source included GCC #pragma statements.  i.e.:     
   
 ```
 #include <atmel_start.h>
