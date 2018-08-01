@@ -122,7 +122,7 @@ ORIGINAL_OBJS_AS_ARGS +=  \
 ```  
 Then added:
 ```
-OBJ_AS_ARGS := $(patsubst "%","../%",$(ORIGINAL_OBJS_AS_ARGS))
+OBJS_AS_ARGS := $(patsubst "%","../%",$(ORIGINAL_OBJS_AS_ARGS))
 ```
 
 
