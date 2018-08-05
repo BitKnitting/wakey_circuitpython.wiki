@@ -152,8 +152,8 @@ Notice how the code is surrounded by GCC pragma statements.
 	  
 
 # Start Debugging
-## Making it Easier with .gbinit
-I made a simple .gbinit file and put it in the folder where the .elf file is located:  
+## Making it Easier with .gdbinit
+I made a simple .gdbinit file and put it in the folder where the .elf file is located:  
   
  ```
 target extended-remote:3333
