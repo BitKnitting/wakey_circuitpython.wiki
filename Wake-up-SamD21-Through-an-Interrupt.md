@@ -9,4 +9,8 @@ By completing this exploration, I gained more context and insight into:
 
 Getting a project up and running with Atmel Start was a big _“OH…*THAT’S* How it’s done!”_
 ## Compiling and Linking
-I wanted to use the gcc toolchain. I downloaded the project with a makefile.  Getting the Makefile to build the .elf was a bit of a challenge.  I documented the battle I fought - and happy to say - won. [[Getting To An Atmel Start Makefile]] 
+I wanted to use the gcc toolchain. I downloaded the project with a makefile.  Getting the Makefile to build the .elf was a bit of a challenge.  I wrote a python script - [mm.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/deep_dive_samd21/Python_scripts/mm):
+* Took off the .py extension (i.e.: script starts with #!).
+* Copied to /usr/local/bin (i.e.: in PATH).
+* Copied over a .gdbinit file that helps with gdb debugging.
+I then run it within the gcc folder where the .elf file is built.  I think (OK, I hope) what is going on is self-explanatory
