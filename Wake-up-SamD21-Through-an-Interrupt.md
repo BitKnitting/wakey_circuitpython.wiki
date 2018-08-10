@@ -1,7 +1,7 @@
 # Goal
 Press a button to wake up the SamD21 from standby mode.  We’ll use the SamD21 XPlained Pro.  
 
-By completing this exploration, I gained more context and insight into:  
+By completing this exploration, we gain more context and insight into:  
 * How Atmel Start is used to jump start programming an Atmel Chip - like the SamD21 - in C.  
 * Atmel’s recommended steps to wake up a SamD21 from standby mode through an interrupt.
 ## Get Going with Atmel Start
