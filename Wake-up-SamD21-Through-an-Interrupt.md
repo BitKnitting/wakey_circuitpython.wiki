@@ -6,7 +6,8 @@ By completing this exploration, we gain more context and insight into:
 * Atmel’s recommended steps to wake up a SamD21 from standby mode through an interrupt.
 ## Get Going with Atmel Start
 [Atmel Start ](http://start.atmel.com/) is a Web User Interface that lets us point-n-click together a C project + files to compile/link into a .elf file (e.g.: Makefile for the gcc toolchain).  The C project inserts the [ASF4 APIs](http://ww1.microchip.com/downloads/en/DeviceDoc/50002633A.pdf).  From Atmel: _”…the Atmel Software Framework, provides a rich set of proven drivers and code modules developed by experts to reduce customer design-time. It simplifies the usage of microcontrollers by providing an abstraction to the hardware through drivers and high-value middlewares. ASF is a free and open-source code library designed to be used for evaluation, prototyping, design, and production phases. The ASF4 driver architecture is built of three layers; HAL (Hardware Abstraction Layer), HPL (Hardware Proxy Layer), and HRI (Hardware Register Interface)._ 
-
+### Get Initial Code
+I thought it easiest to record a video of how I got to our starting code.  [![AtmelStart wakey](https://i.ytimg.com/vi/s5FYCrAZQ1c/hqdefault.jpg?sqp=-oaymwEZCPYBEIoBSFXyq4qpAwsIARUAAIhCGAFwAQ==&rs=AOn4CLDiQotLEpvtnfH3Xd5fv4boCNXc5Q)](https://youtu.be/s5FYCrAZQ1c "Atmel Start - wakey project")
 Getting a project up and running with Atmel Start was a big _“OH…*THAT’S* How it’s done!”_
 ## Compiling and Linking
 I wanted to use the gcc toolchain. I downloaded the project with a makefile.  Getting the Makefile to build the .elf was a bit of a challenge.  I wrote a python script - [mm.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/deep_dive_samd21/Python_scripts/mm):
