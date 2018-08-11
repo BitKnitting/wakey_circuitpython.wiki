@@ -46,8 +46,7 @@ I changed the goo that was auto-generated for wakup (_ext_irq_init() hpl_eic.c) 
 	EIC->WAKEUP.reg |= extint_mask;
 ```
 ### CONFIGy
-The CONFIGy register tells the EIC what will trigger our callback.  In our case, it will be a change to a LOW logic level.  We could also use filtering although I chose not to.  Because we are not using filtering and not edge triggering, the EIC does not need any clocks.  As with the WAKEUP register, I modified _ext_irq_init() hpl_eic.c :   
-```
+The CONFIGy register tells the EIC what will trigger our callback.  In our case, it will be a change to a LOW logic level.  We could also use filtering although I chose not to.  Because we are not using filtering and not edge triggering, the EIC does not need any clocks.  As with the WAKEUP register, I modified _ext_irq_init() hpl_eic.c CONFIGy setting goo to:   
 ```
 	/* Tell the EIC to trigger the interrupt on GPIO PA15/EXTINT[15] when the
 	* voltage level goes from HIGH to LOW.  This is done by figuring out how to
