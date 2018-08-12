@@ -62,9 +62,7 @@ NVIC_EnableIRQ(EIC_IRQn);
 Here we configure the registers:
 * WAKEUP 
 * CONFIGy 
-* INTENSET and INTENCLR
-* INTFLAG
-
+* INTENSET 
 * CTRL
 ### WAKEUP 
 I changed the goo that was auto-generated for wakup (_ext_irq_init() hpl_eic.c) to simplify/better understand:
@@ -89,13 +87,54 @@ The CONFIGy register tells the EIC what will trigger our callback.  In our case,
 	EIC->CONFIG[config_index].reg &=~ (EIC_CONFIG_SENSE0_Msk << position);
 	EIC->CONFIG[config_index].reg |= EIC_CONFIG_SENSE0_LOW_Val << position;
 ```  
-### INTENSET and INTENCLR
+### INTENSET 
+Before we put the SamD21 into ```standby``` mode, we must enable the interrupt (in our case the BUTTON). 
 21.6.6 of the SamD21 datasheet notes: _"Each interrupt, except NMI, can be individually enabled by setting the corresponding bit in the Interrupt Enable Set register (INTENSET=1), and disabled by setting the corresponding bit in the Interrupt Enable Clear register (INTENCLR=1)."_
 In our main.c, we add a line to register our callback interrupt:  
 ```
   ext_irq_register(BUTTON,button_pressed);  
 ```
-This function is located in hal_eic.c.  It  calls ```_ext_irq_register()``` that is located in hpl_eic.c.  In this function, the INTEN register  bit is set
+This function is located in hal_eic.c.  It  calls ```_ext_irq_register()``` that is located in hpl_eic.c.  In this function, the INTEN register  bit is set.  The CMSIS code for this would be  
+```
+EIC->INTENSET.reg = 1 << PIN_PA15A_EIC_EXTINT15;
+```
+### CTRL
+The CTRL starts up the EIC.  When setting these bits, the datasheet (21.6.9 Synchronization) notes:     
+   
+  
+```
+The following bits are synchronized when written:
+• Software Reset bit in the Control register (CTRL.SWRST)
+• Enable bit in the Control register (CTRL.ENABLE)
+```
+
+
+
+The description for enabling the EIC made me think this step would be tricky (see section 21.8.1 of the data sheet).   I left the Atmel Start code alone that did this step in ```_ext_irq_init()```:  
+  
+```
+	hri_eic_wait_for_sync(EIC);
+	if (hri_eic_get_CTRL_reg(EIC, EIC_CTRL_ENABLE)) {
+		hri_eic_write_CTRL_reg(EIC, 0);
+		hri_eic_wait_for_sync(EIC);
+	}
+	hri_eic_write_CTRL_reg(EIC, EIC_CTRL_SWRST);
+	hri_eic_wait_for_sync(EIC);
+    
+```
+static inline void hri_eic_write_CTRL_ENABLE_bit(const void *const hw, bool value)
+{
+	uint8_t tmp;
+	EIC_CRITICAL_SECTION_ENTER();
+	hri_eic_wait_for_sync(hw);
+	tmp = ((Eic *)hw)->CTRL.reg;
+	tmp &= ~EIC_CTRL_ENABLE;
+	tmp |= value << EIC_CTRL_ENABLE_Pos;
+	((Eic *)hw)->CTRL.reg = tmp;
+	EIC_CRITICAL_SECTION_LEAVE();
+}  
+```
+ 
 
 ## Compiling and Linking
 I wanted to use the gcc toolchain. I downloaded the project with a makefile.  Getting the Makefile to build the .elf was a bit of a challenge.  I wrote a python script - [mm.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/deep_dive_samd21/Python_scripts/mm):
