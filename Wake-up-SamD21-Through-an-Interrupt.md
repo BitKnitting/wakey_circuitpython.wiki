@@ -100,17 +100,13 @@ EIC->INTENSET.reg = 1 << PIN_PA15A_EIC_EXTINT15;
 ```
 ### CTRL
 The CTRL starts up the EIC.  When setting these bits, the datasheet (21.6.9 Synchronization) notes:     
-   
-  
+ 
 ```
 The following bits are synchronized when written:
 • Software Reset bit in the Control register (CTRL.SWRST)
 • Enable bit in the Control register (CTRL.ENABLE)
 ```
-
-
-
-The description for enabling the EIC made me think this step would be tricky (see section 21.8.1 of the data sheet).   I left the Atmel Start code alone that did this step in ```_ext_irq_init()```:  
+I left the Atmel Start code alone that did this step in ```_ext_irq_init()```:  
   
 ```
 	hri_eic_wait_for_sync(EIC);
@@ -122,20 +118,6 @@ The description for enabling the EIC made me think this step would be tricky (se
 	hri_eic_wait_for_sync(EIC);
     
 ```
-static inline void hri_eic_write_CTRL_ENABLE_bit(const void *const hw, bool value)
-{
-	uint8_t tmp;
-	EIC_CRITICAL_SECTION_ENTER();
-	hri_eic_wait_for_sync(hw);
-	tmp = ((Eic *)hw)->CTRL.reg;
-	tmp &= ~EIC_CTRL_ENABLE;
-	tmp |= value << EIC_CTRL_ENABLE_Pos;
-	((Eic *)hw)->CTRL.reg = tmp;
-	EIC_CRITICAL_SECTION_LEAVE();
-}  
-```
- 
-
 ## Compiling and Linking
 I wanted to use the gcc toolchain. I downloaded the project with a makefile.  Getting the Makefile to build the .elf was a bit of a challenge.  I wrote a python script - [mm.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/deep_dive_samd21/Python_scripts/mm):
 * Took off the .py extension (i.e.: script starts with #!).
