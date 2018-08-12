@@ -174,6 +174,14 @@ We are not using a filter.  I commented out (hpl_eic.c):
 I added the function ```zzz()``` in main.c and call it within the while(1) loop:  
   
 ```
+void zzz(void)
+{
+	__DSB(); // Complete any pending buffer writes.
+	SCB->SCR |= SCB_SCR_SLEEPDEEP_Msk;
+	__WFI();
+}
+```  
+
 ## Compiling and Linking
 I use the gcc toolchain.   I wrote a python script - [mm.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/deep_dive_samd21/Python_scripts/mm):
 * Took off the .py extension (i.e.: script starts with #!).
@@ -192,3 +200,5 @@ I run GDB from the gcc path.
 ```
 arm-none-eabi-gdb AtmelStart.elf  
 ```
+# At This Point
+Whew.  I hope this is helpful.  Please find many things to smile about.
