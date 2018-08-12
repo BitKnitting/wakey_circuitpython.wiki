@@ -169,12 +169,26 @@ We are not using a filter.  I commented out (hpl_eic.c):
 	                             | (CONF_EIC_FILTEN14 << EIC_CONFIG_FILTEN6_Pos) | EIC_CONFIG_SENSE6(CONF_EIC_SENSE14)
 	                             | (CONF_EIC_FILTEN15 << EIC_CONFIG_FILTEN7_Pos) | EIC_CONFIG_SENSE7(CONF_EIC_SENSE15)
 	                             | 0);
+```  
+# Go To Sleep
+I added the function ```zzz()``` in main.c and call it within the while(1) loop:  
+  
 ```
- 
-
 ## Compiling and Linking
-I wanted to use the gcc toolchain. I downloaded the project with a makefile.  Getting the Makefile to build the .elf was a bit of a challenge.  I wrote a python script - [mm.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/deep_dive_samd21/Python_scripts/mm):
+I use the gcc toolchain.   I wrote a python script - [mm.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/deep_dive_samd21/Python_scripts/mm):
 * Took off the .py extension (i.e.: script starts with #!).
 * Copied to /usr/local/bin (i.e.: in PATH).
 * Copied over a [.gdbinit](https://github.com/BitKnitting/wakey_circuitpython/blob/master/deep_dive_samd21/Python_scripts/.gdbinit) file that helps with gdb debugging.
 I then run it within the gcc folder where the .elf file is built.  I think (OK, I hope) what is going on is self-explanatory.
+## Debugging
+I open two terminal windows.  One runs OpenOCD the other runs GDB.  
+### OpenOCD Terminal Window
+I run the OpenOCD from the path where [atmel_samd21_xplained_pro.cfg](https://github.com/BitKnitting/wakey_circuitpython/blob/master/deep_dive_samd21/Xplained_first_look/atmel_samd21_xplained_pro.cfg) is located.    
+```
+openocd -f atmel_samd21_xplained_pro.cfg
+```
+### GDB Terminal Window
+I run GDB from the gcc path.  
+```
+arm-none-eabi-gdb AtmelStart.elf  
+```
