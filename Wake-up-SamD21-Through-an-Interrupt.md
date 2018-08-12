@@ -1,13 +1,21 @@
 # Goal
-Press a button to wake up the SamD21 from standby mode.  We’ll use the SamD21 XPlained Pro.  
+Understand how to wake up a SamD21 from standby mode using an external interrupt:  
+* Project: Press a button to wake up the SamD21 from standby mode.  We’ll use the SamD21 XPlained Pro.  
+* Software environment: 
+  * C
+  * Atom
+  * GCC toolchain
+  * Atmel Start 
+  * OpenOCD 
 
 By completing this exploration, we gain more context and insight into:  
-* How Atmel Start is used to jump start programming an Atmel Chip - like the SamD21 - in C.  
+* What the SamD21 datasheet is _trying_ to say about setting up this scenario through configuring registers.  Clear as mud.
+* How Atmel Start is used to jump-start programming an Atmel Chip - like the SamD21 - in C.  
 * Atmel’s recommended steps to wake up a SamD21 from standby mode through an interrupt.
 # Get Going with Atmel Start
 I found the easiest way to start SamD21 C source was to use [Atmel Start ](http://start.atmel.com/).  Atmel Start is a Web User Interface that lets us point-n-click together a C project + files to compile/link into a .elf file (e.g.: Makefile for the gcc toolchain).  The C project inserts the [ASF4 APIs](http://ww1.microchip.com/downloads/en/DeviceDoc/50002633A.pdf).  From Atmel: _”…the Atmel Software Framework, provides a rich set of proven drivers and code modules developed by experts to reduce customer design-time. It simplifies the usage of microcontrollers by providing an abstraction to the hardware through drivers and high-value middlewares. ASF is a free and open-source code library designed to be used for evaluation, prototyping, design, and production phases. The ASF4 driver architecture is built of three layers; HAL (Hardware Abstraction Layer), HPL (Hardware Proxy Layer), and HRI (Hardware Register Interface)._ 
 ## Get Initial Code
-The video walks through using Atmel Start to get to our initial code.
+I thought this video I made is the "best" way to walk us through using Atmel Start to get to our initial code.
 
 [![AtmelStart wakey](https://i.ytimg.com/vi/s5FYCrAZQ1c/hqdefault.jpg?sqp=-oaymwEZCPYBEIoBSFXyq4qpAwsIARUAAIhCGAFwAQ==&rs=AOn4CLDiQotLEpvtnfH3Xd5fv4boCNXc5Q)](https://youtu.be/s5FYCrAZQ1c "Atmel Start - wakey project")   
 Getting a project up and running with Atmel Start was a big _“OH…*THAT’S* How it’s done!”_
@@ -18,6 +26,29 @@ We need to configure:
 * The External Interrupt Controller (EIC).  
 * Our callback to run when the interrupt is fired.
 ## Configure the GPIO Pin
+In the video, I set up both the LED0 and BUTTON pins.  Atmel Start puts these definitions in the ```atmel_start_pins.h``` file:  
+  
+```
+#define BUTTON GPIO(GPIO_PORTA, 15)
+#define LED0 GPIO(GPIO_PORTB, 30)
+```
+The code for configuring the Button is in ```driver_init.c```:  
+  
+```
+	// Set pin direction to input
+	gpio_set_pin_direction(BUTTON, GPIO_DIRECTION_IN);
+
+	gpio_set_pin_pull_mode(BUTTON,
+	                       // <y> Pull configuration
+	                       // <id> pad_pull_config
+	                       // <GPIO_PULL_OFF"> Off
+	                       // <GPIO_PULL_UP"> Pull-up
+	                       // <GPIO_PULL_DOWN"> Pull-down
+	                       GPIO_PULL_UP);
+
+	gpio_set_pin_function(BUTTON, PINMUX_PA15A_EIC_EXTINT15);  
+```
+
 ## Configure the NVIC
 As noted in the SamD21 data sheet: _An interrupt request will set the corresponding interrupt pending bit in the NVIC interrupt pending registers (SETPEND/CLRPEND bits in ISPR/ICPR). For the NVIC to activate the interrupt, it must be enabled in the NVIC interrupt enable register (SETENA/CLRENA bits in ISER/ICER)._  
 We need to set up the NVIC to accept interrupt pending requests from the EIC peripheral.  We see hpl_eic.c uses the CMSIS APIs to do this:  
@@ -28,11 +59,12 @@ NVIC_ClearPendingIRQ(EIC_IRQn);
 NVIC_EnableIRQ(EIC_IRQn);
 ```	      
 ## Configure the EIC
-Here we configure registers:
+Here we configure the registers:
 * WAKEUP 
 * CONFIGy 
+* INTENSET and INTENCLR
 * INTFLAG
-* INTEN
+
 * CTRL
 ### WAKEUP 
 I changed the goo that was auto-generated for wakup (_ext_irq_init() hpl_eic.c) to simplify/better understand:
@@ -57,6 +89,13 @@ The CONFIGy register tells the EIC what will trigger our callback.  In our case,
 	EIC->CONFIG[config_index].reg &=~ (EIC_CONFIG_SENSE0_Msk << position);
 	EIC->CONFIG[config_index].reg |= EIC_CONFIG_SENSE0_LOW_Val << position;
 ```  
+### INTENSET and INTENCLR
+21.6.6 of the SamD21 datasheet notes: _"Each interrupt, except NMI, can be individually enabled by setting the corresponding bit in the Interrupt Enable Set register (INTENSET=1), and disabled by setting the corresponding bit in the Interrupt Enable Clear register (INTENCLR=1)."_
+In our main.c, we add a line to register our callback interrupt:  
+```
+  ext_irq_register(BUTTON,button_pressed);  
+```
+This function is located in hal_eic.c.  It  calls ```_ext_irq_register()``` that is located in hpl_eic.c.  In this function, the INTEN register  bit is set
 
 ## Compiling and Linking
 I wanted to use the gcc toolchain. I downloaded the project with a makefile.  Getting the Makefile to build the .elf was a bit of a challenge.  I wrote a python script - [mm.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/deep_dive_samd21/Python_scripts/mm):
