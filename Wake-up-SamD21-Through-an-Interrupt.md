@@ -59,12 +59,13 @@ NVIC_ClearPendingIRQ(EIC_IRQn);
 NVIC_EnableIRQ(EIC_IRQn);
 ```	      
 ## Configure the EIC
+### Registers
 Here we configure the registers:
 * WAKEUP 
 * CONFIGy 
 * INTENSET 
 * CTRL
-### WAKEUP 
+#### WAKEUP 
 I changed the goo that was auto-generated for wakup (_ext_irq_init() hpl_eic.c) to simplify/better understand:
 ```
        /*
@@ -75,7 +76,7 @@ I changed the goo that was auto-generated for wakup (_ext_irq_init() hpl_eic.c) 
 	uint32_t extint_mask = 1 << PIN_PA15A_EIC_EXTINT15;
 	EIC->WAKEUP.reg |= extint_mask;
 ```
-### CONFIGy
+#### CONFIGy
 The CONFIGy register tells the EIC what will trigger our callback.  In our case, it will be a change to a LOW logic level.  We could also use filtering although I chose not to.  Because we are not using filtering and not edge triggering, the EIC does not need any clocks.  As with the WAKEUP register, I modified _ext_irq_init() hpl_eic.c CONFIGy setting goo to:   
 ```
 	/* Tell the EIC to trigger the interrupt on GPIO PA15/EXTINT[15] when the
@@ -87,7 +88,7 @@ The CONFIGy register tells the EIC what will trigger our callback.  In our case,
 	EIC->CONFIG[config_index].reg &=~ (EIC_CONFIG_SENSE0_Msk << position);
 	EIC->CONFIG[config_index].reg |= EIC_CONFIG_SENSE0_LOW_Val << position;
 ```  
-### INTENSET 
+#### INTENSET 
 Before we put the SamD21 into ```standby``` mode, we must enable the interrupt (in our case the BUTTON). 
 21.6.6 of the SamD21 datasheet notes: _"Each interrupt, except NMI, can be individually enabled by setting the corresponding bit in the Interrupt Enable Set register (INTENSET=1), and disabled by setting the corresponding bit in the Interrupt Enable Clear register (INTENCLR=1)."_
 In our main.c, we add a line to register our callback interrupt:  
@@ -98,7 +99,7 @@ This function is located in hal_eic.c.  It  calls ```_ext_irq_register()``` that
 ```
 EIC->INTENSET.reg = 1 << PIN_PA15A_EIC_EXTINT15;
 ```
-### CTRL
+#### CTRL
 The CTRL starts up the EIC.  When setting these bits, the datasheet (21.6.9 Synchronization) notes:     
  
 ```
@@ -118,6 +119,17 @@ I left the Atmel Start code alone that did this step in ```_ext_irq_init()```:
 	hri_eic_wait_for_sync(EIC);
     
 ```
+### Other Changes
+#### GCLK
+```driver_init.c (EXTERNAL_IRQ_0_INIT)``` has a call to the function:  
+  
+```
+_gclk_enable_channel(EIC_GCLK_ID, CONF_GCLK_EIC_SRC);
+```
+I comment this out because of our scenario:  
+* Trigger on a level.
+* Not using a Filter.
+Does not require clock configuration. 
 ## Compiling and Linking
 I wanted to use the gcc toolchain. I downloaded the project with a makefile.  Getting the Makefile to build the .elf was a bit of a challenge.  I wrote a python script - [mm.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/deep_dive_samd21/Python_scripts/mm):
 * Took off the .py extension (i.e.: script starts with #!).
