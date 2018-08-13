@@ -23,7 +23,9 @@ $ cat .gitmodules
 	url = https://github.com/BitKnitting/circuitpython.git
 ```
 # Insert EIC Driver
-The easiest way to add our feature is to use Atmel's External Interrupt driver code.  This code is not included within circuitpython's ASF4 code.  To figure out what ASF4 goop is needed to get us the EIC driver, I:
+The easiest way to add our feature is to use Atmel's External Interrupt driver code.  This code is not included within circuitpython's ASF4 code.  
+## Missing Files
+To figure out what files are added in support of the EIC driver, I:
 * created two Atmel Start projects. One project did not include the External IRQ driver.  The other did.
 * downloaded the two projects into a folder and unzipped.
 * ran ```diff -rq stark external_IRQ``` 
@@ -45,3 +47,10 @@ Only in external_IRQ/hal/include: hpl_ext_irq.h
 Only in external_IRQ/hal/src: hal_ext_irq.c
 Only in external_IRQ/hpl: eic
 ```
+* Copied ```hal_ext_irq.h```, ```hpl_ext_irq.h``` to ```.../circuitpython/ports/atmel-samd/asf4/samd21/hal/include```
+* Copied ```hal_ext_irq.c``` to ```.../circuitpython/ports/atmel-samd/asf4/samd21/hal/src```
+* Copied the ```eic``` folder inside the ```hpl`` folder: ```.../circuitpython/ports/atmel-samd/asf4/samd21/hpl```
+## Makefile
+* Added ``` -Iasf4/$(CHIP_FAMILY)/hpl/eic \``` to ```INC``` variable.
+* Added ```hal/src/hal_ext_irq.c \``` to ```SRC_ASF``` variable.
+* Added ```hpl/eic/hpl_eic.c \``` to ```SRC_ASF``` variable.
