@@ -1,9 +1,11 @@
 # Goal
 Call the [zzz() function](https://github.com/BitKnitting/wakey_circuitpython/wiki/Wake-up-SamD21-Through-an-Interrupt#go-to-sleep) from Circuit Python.
-# Source Code I'll need
+# Steps 
+* Be able to build Circuit Python + code that supports the EIC (External Interrupt Controller)
+# Build Circuit Python + EIC code
+I'll need:
 * Circuit Python source code
 * External IRQ driver from ASF4
-
 ## Circuit Python source code
 I followed [Dan Halbert's "Build CircuitPython" tutorial](https://learn.adafruit.com/building-circuitpython/build-circuitpython).  I want to make changes so I forked the project from ```https://github.com/adafruit/circuitpython.git```.  I created a submodule of the forked CP code within my git project: ``` git submodule add https://github.com/BitKnitting/circuitpython.git```  
    
