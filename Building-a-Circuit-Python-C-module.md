@@ -1,9 +1,10 @@
 # Goal
 Call the [zzz() function](https://github.com/BitKnitting/wakey_circuitpython/wiki/Wake-up-SamD21-Through-an-Interrupt#go-to-sleep) from Circuit Python.
-# Stuff I'll need
+# Source Code I'll need
 * Circuit Python source code
+* External IRQ driver from ASF4
 
-# Circuit Python source code
+## Circuit Python source code
 I followed [Dan Halbert's "Build CircuitPython" tutorial](https://learn.adafruit.com/building-circuitpython/build-circuitpython).  I want to make changes so I forked the project from ```https://github.com/adafruit/circuitpython.git```.  I created a submodule of the forked CP code within my git project: ``` git submodule add https://github.com/BitKnitting/circuitpython.git```  
    
 ```
@@ -22,7 +23,7 @@ $ cat .gitmodules
 	path = circuitpython
 	url = https://github.com/BitKnitting/circuitpython.git
 ```
-# Insert EIC Driver
+## External IRQ Driver
 The easiest way to add our feature is to use Atmel's External Interrupt driver code.  This code is not included within circuitpython's ASF4 code.  
 ## Missing Files
 To figure out what files are added in support of the EIC driver, I:
@@ -54,3 +55,4 @@ Only in external_IRQ/hpl: eic
 * Added ``` -Iasf4/$(CHIP_FAMILY)/hpl/eic \``` to ```INC``` variable.
 * Added ```hal/src/hal_ext_irq.c \``` to ```SRC_ASF``` variable.
 * Added ```hpl/eic/hpl_eic.c \``` to ```SRC_ASF``` variable.
+### Test Make
