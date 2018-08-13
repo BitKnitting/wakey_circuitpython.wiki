@@ -64,6 +64,7 @@ Here we configure the registers:
 * WAKEUP 
 * CONFIGy 
 * INTENSET 
+* INTFLAG
 * CTRL
 #### WAKEUP 
 I changed the goo that was auto-generated for wakup (_ext_irq_init() hpl_eic.c) to simplify/better understand:
@@ -99,6 +100,10 @@ This function is located in hal_eic.c.  It  calls ```_ext_irq_register()``` that
 ```
 EIC->INTENSET.reg = 1 << PIN_PA15A_EIC_EXTINT15;
 ```
+#### INTFLAG
+The SamD21 datasheet (21.6.3) notes the INTFLAG for the interrupt is set when the interrupt condition is met...._"In level-sensitive mode, when interrupt has been cleared,
+INTFLAG.EXTINT[x] will be set immediately if the EXTINTx pin still matches the interrupt condition."_ The EIC handler provided in hpl_eic.c handles reading and clearing the INTFLAG.
+
 #### CTRL
 The CTRL starts up the EIC.  When setting these bits, the datasheet (21.6.9 Synchronization) notes:     
  
