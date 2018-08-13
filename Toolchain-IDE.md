@@ -1,5 +1,0 @@
-The "nobody got fired if you..." use for embedded systems includes Keil, Eclipse, and Segger's IDE. I can see the value.  However, the Atom editor makes me smile.  Is it more painful to get going?  Probably.  Except every time I had problems with Eclipse I could spend hours trying to figure out what dialog box to set, what to set it for....
-
-Once I have the Atom project, I want to be able to:
-* execute commands from the command line.  The popular package to do this is terminal-plus.  Unfortunately, I fell in the group that didn't get the command line, just a blinking cursor.  For us, I installed platformio-atom-ide-terminal.  Then I could ctl-`  To open/close a command window.
-* Jump around finding variable definitions, functions, etc... like you know - the cool thing an IDE does.  I followed the instructions from [Ctags in Atom on OSX](https://www.peterbe.com/plog/ctags-in-atom-on-osx).  Ooh - now I'm looking up stuff like where Atmel defines LED0!
