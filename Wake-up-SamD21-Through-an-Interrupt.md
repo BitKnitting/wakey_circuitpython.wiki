@@ -96,7 +96,7 @@ In our main.c, we add a line to register our callback interrupt:
 ```
   ext_irq_register(BUTTON,button_pressed);  
 ```
-This function is located in hal_eic.c.  It  calls ```_ext_irq_register()``` that is located in hpl_eic.c.  In this function, the INTEN register  bit is set.  The CMSIS code for this would be  
+This function is located in hal_eic.c.  It  calls ```_ext_irq_enable()``` that is located in hpl_eic.c.  In this function, the INTEN register  bit is set.  The CMSIS code for this would be  
 ```
 EIC->INTENSET.reg = 1 << PIN_PA15A_EIC_EXTINT15;
 ```
