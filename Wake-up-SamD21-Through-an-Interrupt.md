@@ -63,7 +63,7 @@ NVIC_EnableIRQ(EIC_IRQn);
 Here we configure the registers:
 * WAKEUP 
 * CONFIGy 
-* INTENSET 
+* INTENSET, INTENCLR
 * INTFLAG
 * CTRL
 #### WAKEUP 
