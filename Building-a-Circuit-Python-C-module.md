@@ -5,25 +5,15 @@ Call the [zzz() function](https://github.com/BitKnitting/wakey_circuitpython/wik
 # Build Circuit Python + EIC code
 I'll need:
 * Circuit Python source code
-* External IRQ driver from ASF4
+* External Interrupt code that does what is done in the [Wake Up SamD21 Through an Interrupt code](https://github.com/BitKnitting/wakey_circuitpython/wiki/Wake-up-SamD21-Through-an-Interrupt).
 ## Circuit Python source code
-I followed [Dan Halbert's "Build CircuitPython" tutorial](https://learn.adafruit.com/building-circuitpython/build-circuitpython).  I want to make changes so I forked the project from ```https://github.com/adafruit/circuitpython.git```.  I created a submodule of the forked CP code within my git project: ``` git submodule add https://github.com/BitKnitting/circuitpython.git```  
-   
-```
-$ git status
-On branch master
-Your branch is up-to-date with 'origin/master'.
+I followed [Dan Halbert's "Build CircuitPython" tutorial](https://learn.adafruit.com/building-circuitpython/build-circuitpython).  I want to make changes so I forked the project from ```https://github.com/adafruit/circuitpython.git```   
+``` 
+$ MacBook-Pro-3:wakey_circuitpython margaret$ mkdir circuitpython
+$ MacBook-Pro-3:wakey_circuitpython margaret$ cd circuitpython
+$ MacBook-Pro-3:circuitpython margaret$ git submodule add https://github.com/BitKnitting/circuitpython.git  
+MacBook-Pro-3:circuitpython margaret$ git submodule update --init --recursive
 
-Changes to be committed:
-  (use "git reset HEAD <file>..." to unstage)
-
-	new file:   .gitmodules
-	new file:   circuitpython
-
-$ cat .gitmodules
-[submodule "circuitpython"]
-	path = circuitpython
-	url = https://github.com/BitKnitting/circuitpython.git
 ```
 ## External IRQ Driver
 The easiest way to add our feature is to use Atmel's External Interrupt driver code.  This code is not included within circuitpython's ASF4 code.  
