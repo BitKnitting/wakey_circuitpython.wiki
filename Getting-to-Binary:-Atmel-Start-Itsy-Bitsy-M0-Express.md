@@ -26,7 +26,7 @@ The ItsyBitsy_Atmel_Start/start_wakey/samd21a/gcc/gcc/samd21g18a_flash.ld must b
 ### Build
 Open a terminal window and navigate to the /gcc folder. Run:  
 * mm
-* make
+* make  
 The result will be something like:  
 ```
 MacBook-Pro-3:gcc margaret$ ls
