@@ -11,4 +11,6 @@ I found the easiest way to start SamD21 C source was to use [Atmel Start ](http:
 # Create and Download
 The steps are visual so I created a Youtube video that walks through what I did to create an Atmel Start project that will be the base for the C source to wake up on interrupt.  
 [![AtmelStart wakey](https://i.ytimg.com/vi/s5FYCrAZQ1c/hqdefault.jpg?sqp=-oaymwEZCPYBEIoBSFXyq4qpAwsIARUAAIhCGAFwAQ==&rs=AOn4CLDiQotLEpvtnfH3Xd5fv4boCNXc5Q)](https://youtu.be/_6bRhZFfRKMKM "Atmel Start - wakey project")   
-Getting a project up and runni
+# Build The Binary
+## Modifying the Makefile
+Before we can build, we will modify the Makefile.  I wrote mm.py to do this.
