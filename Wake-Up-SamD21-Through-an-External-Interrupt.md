@@ -138,7 +138,40 @@ int32_t _ext_irq_init(void (*cb)(const uint32_t pin))
 	return ERR_NONE;
 }  
 ```
-It does the steps outlined in the datasheet to wake up from standby when the GPIO PA19 pin (this maps to CircuitPython's D12 pin) is toggled to HIGH.
+## What's Going on
+### NVIC  
+```
+	NVIC_DisableIRQ(EIC_IRQn);
+	NVIC_ClearPendingIRQ(EIC_IRQn);
+	NVIC_EnableIRQ(EIC_IRQn);
+``` 
+  
+As noted in the SamD21 data sheet: _An interrupt request will set the corresponding interrupt pending bit in the NVIC interrupt pending registers (SETPEND/CLRPEND bits in ISPR/ICPR). For the NVIC to activate the interrupt, it must be enabled in the NVIC interrupt enable register (SETENA/CLRENA bits in ISER/ICER)._
+### Registers
+We configure:
+* WAKEUP 
+* CONFIGy 
+* INTENSET, INTENCLR
+* CTRL
+
+#### INTENSET, INTENCLR
+21.6.6 of the SamD21 datasheet notes: _"Each interrupt, except NMI, can be individually enabled by setting the corresponding bit in the Interrupt Enable Set register (INTENSET=1), and disabled by setting the corresponding bit in the Interrupt Enable Clear register (INTENCLR=1)."_
+In our main.c, we add a line to register our callback interrupt:  
+```
+  ext_irq_register(BUTTON,button_pressed);  
+```
+This function is located in hal_eic.c.  It  calls ```_ext_irq_enable()``` that is located in hpl_eic.c.  In this function, the INTEN register  bit is set.  The CMSIS code for this would be  
+```
+EIC->INTENSET.reg = 1 << PIN_PA15A_EIC_EXTINT15;
+```
+#### CTRL
+The CTRL starts up the EIC.  When setting these bits, the datasheet (21.6.9 Synchronization) notes:     
+ 
+```
+The following bits are synchronized when written:
+• Software Reset bit in the Control register (CTRL.SWRST)
+• Enable bit in the Control register (CTRL.ENABLE)
+```
 # Don't need GCLK
 When the interrupt:  
 * is level triggered, 
