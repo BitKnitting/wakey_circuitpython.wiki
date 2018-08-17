@@ -13,11 +13,14 @@ The steps are visual so I created a Youtube video that walks through what I did 
 [![AtmelStart wakey](https://i.ytimg.com/vi/s5FYCrAZQ1c/hqdefault.jpg?sqp=-oaymwEZCPYBEIoBSFXyq4qpAwsIARUAAIhCGAFwAQ==&rs=AOn4CLDiQotLEpvtnfH3Xd5fv4boCNXc5Q)](https://youtu.be/_6bRhZFfRKMKM "Atmel Start - wakey project")   
 # Build The Binary
 ## Modifying the Makefile
+### Run mm
 Before we can build, we will modify the Makefile.  I wrote [mm.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/ItsyBitsy_Atmel_Start/Python_scripts/mm) to do this.  The first line:  
 ```
 #!/anaconda3/bin/python  
 ```
 gives the directive to interpret the rest through Python.  I place this file in ```/usr/local/bin```.  This makes mm available from any folder.  Keeping in mind I am new to the nuances of Make, the script shows what I needed to change to build correctly from the gcc folder with debugging options turned on.  
+### IMPORTANT: Modify the .ld File
+The ItsyBitsy_Atmel_Start/start_wakey/samd21a/gcc/gcc/samd21g18a_flash.ld must be modified to start code above the bootloader.  Change  ``` .text :``` to ```.text 0x2000:```
 ### Build
 Open a terminal window and navigate to the /gcc folder. Run:  
 * mm
@@ -28,5 +31,5 @@ MacBook-Pro-3:gcc margaret$ ls
 AtmelStart.bin	AtmelStart.elf	AtmelStart.lss	Makefile
 AtmelStart.eep	AtmelStart.hex	AtmelStart.map	Makefile_old
 ```
-YIPPEE!!!
+YIPPEE!!!  ...On To Debugging...
 
