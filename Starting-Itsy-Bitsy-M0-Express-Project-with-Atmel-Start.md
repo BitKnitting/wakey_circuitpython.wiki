@@ -1,0 +1,14 @@
+# Goal
+Build and debug a C source project for the Itsy Bitsy M0 Express based on an Atmel Start project.
+## Why
+I am using a Feather Itsy Bitsy M0 Express as an MCU learning platform.  I prefer Circuit Python over Arduino. 
+ Circuit Python was missing modules I wanted to use.  An example is waking up from standby mode when an External Interrupt is triggered.  I thought (given my total lack of knowledge...) ... HOW HARD CAN IT BE?  If you are reading this, I hope the answer to this question MUCH LESS HARDER THANKS TO THIS PROJECT.  Also, learning stuff like this is like a vacation for the brain.  One where we sight see some interesting stuff...like...oh...the MCU's registers...It is times like this where we ask ourselves REALLY?  LIKE VIEWING THE ITALIAN ALPS?  YOU SURE?  But I diverge.
+# Why Start with Atmel Start
+Atmel Start + the SamD21 datasheet are the best two tools to explore implementations of C Source for things like Waking up from standby mode when an External Interrupt is triggered.  The datasheet has all you need to know.  Unfortunately, what you need to know is littered in different sections.  The Atmel Start project gives us the steps we need to take to implement stuff like waking up from standby.
+# What is Atmel Start
+I found the easiest way to start SamD21 C source was to use [Atmel Start ](http://start.atmel.com/).  Atmel Start is a Web User Interface that lets us point-n-click together a C project + files to compile/link into a .elf file (e.g.: Makefile for the gcc toolchain).  The C project inserts the [ASF4 APIs](http://ww1.microchip.com/downloads/en/DeviceDoc/50002633A.pdf).  From Atmel: _”…the Atmel Software Framework, provides a rich set of proven drivers and code modules developed by experts to reduce customer design-time. It simplifies the usage of microcontrollers by providing an abstraction to the hardware through drivers and high-value middlewares. ASF is a free and open-source code library designed to be used for evaluation, prototyping, design, and production phases. The ASF4 driver architecture is built of three layers; HAL (Hardware Abstraction Layer), HPL (Hardware Proxy Layer), and HRI (Hardware Register Interface)._ 
+
+# Create and Download
+The steps are visual so I created a Youtube video that walks through what I did to create an Atmel Start project that will be the base for the C source to wake up on interrupt.  
+[![AtmelStart wakey](https://i.ytimg.com/vi/s5FYCrAZQ1c/hqdefault.jpg?sqp=-oaymwEZCPYBEIoBSFXyq4qpAwsIARUAAIhCGAFwAQ==&rs=AOn4CLDiQotLEpvtnfH3Xd5fv4boCNXc5Q)](https://youtu.be/s5FYCrAZQ1chttps://youtu.be/_6bRhZFfRKM "Atmel Start - wakey project")   
+Getting a project up and runni
