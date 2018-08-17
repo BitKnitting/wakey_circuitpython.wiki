@@ -140,7 +140,10 @@ int32_t _ext_irq_init(void (*cb)(const uint32_t pin))
 ```
 It does the steps outlined in the datasheet to wake up from standby when the GPIO PA19 pin (this maps to CircuitPython's D12 pin) is toggled to HIGH.
 # Don't need GCLK
-When the interrupt is level triggered, the GCLK doesn't need to be configured. I deleted this line from ```driver_init.c```:  
+When the interrupt:  
+* is level triggered, 
+* isn't using a filter,  
+the GCLK doesn't need to be configured. I deleted this line from ```driver_init.c```:  
   
 ```
 void EXTERNAL_IRQ_0_init(void)
