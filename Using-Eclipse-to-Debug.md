@@ -39,4 +39,4 @@ I'm assuming you have a JLink connected to the SWD lines of an Itsy Bitsy and th
 * Run the flash Build Target.
 * Go into the debugger...
 
-YIPPEE!!!! No on to debugging an app that wakes up when an external interrupt is triggered.
+YIPPEE!!!! Now on to debugging an app that wakes up when an external interrupt is triggered.
