@@ -1,5 +1,7 @@
 # Goal
-Build and debug a C source project for the Itsy Bitsy M0 Express based on an Atmel Start project.
+Build and debug a C source project for the Itsy Bitsy M0 Express based on an Atmel Start project.  
+  
+On a Mac.
 ## Why
 I am using a Itsy Bitsy M0 Express as an MCU learning platform.  I prefer Circuit Python over Arduino. 
  Circuit Python was missing modules I wanted to use.  An example is waking up from standby mode when an External Interrupt is triggered.  I thought (given my total lack of knowledge...) ... HOW HARD CAN IT BE?  If you are reading this, I hope the answer to this question MUCH LESS HARDER THANKS TO THIS PROJECT.  Also, learning stuff like this is like a vacation for the brain.  One where we sight see some interesting stuff...like...oh...the MCU's registers...It is times like this where we ask ourselves REALLY?  LIKE VIEWING THE ITALIAN ALPS?  YOU SURE?  But I diverge.
