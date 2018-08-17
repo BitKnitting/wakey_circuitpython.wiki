@@ -35,7 +35,7 @@ flash.jlink:
 of course, modify the paths to be relevant to your project.
   * Add a Build Target named flash (here yet again Google is your friend).
 # Debug
-I'm assuming you have a JLink connected to the SWD lines of an Itsy Bitsy and the JLink is connected to the Mac through a USB port.  
+I'm assuming you have a JLink connected to the SWD lines of an Itsy Bitsy and the JLink is connected to the Mac through a USB port.  I mean - who doesn't? - am I right?
 * Run the flash Build Target.
 * Go into the debugger...
 
