@@ -5,7 +5,8 @@ A tool is a tool, right?  So many ways to debug.  I decided to give Eclipse a tw
 * Better understand register bits: View results of changes to EIC registers.
 * Step through code.  View variables.  
 Seriously - it is so awesome to be able to explore what happens when I set the register bits:
-<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/EmbSysRegViewpng.png" alt="text" width=700></p> 
+<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/EmbSysRegViewpng.png" alt="text" width=700></p>   
+  
 # What 
 I created [the start_wakey project](https://github.com/BitKnitting/wakey_circuitpython/wiki/Getting-to-Binary:-Atmel-Start-Itsy-Bitsy-M0-Express) to figure out how to write to registers on an Adafruit Itsy Bitsy M0 Express.  Now let's debug it.
 # Environment Set up
