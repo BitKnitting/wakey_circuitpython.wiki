@@ -13,6 +13,19 @@ Atmel Start + the SamD21 datasheet are the best two tools to explore implementat
 # Create and Download
 The steps are visual so I created a Youtube video that walks through what I did to create an Atmel Start project that will be the base for the C source to wake up on interrupt.  
 [![AtmelStart wakey](https://i.ytimg.com/vi/s5FYCrAZQ1c/hqdefault.jpg?sqp=-oaymwEZCPYBEIoBSFXyq4qpAwsIARUAAIhCGAFwAQ==&rs=AOn4CLDiQotLEpvtnfH3Xd5fv4boCNXc5Q)](https://youtu.be/_6bRhZFfRKMKM "Atmel Start - wakey project")   
+# Modify main.c
+We need to add our callback.
+```
+static void cb_eic_extint3(void) {
+}
+
+int main(void) {
+.....
+   // Register EIC callback for EXTINT[3]
+   ext_irq_register(PIN_PA19,cb_eic_extint3);
+```
+# IMPORTANT: Modify the .ld File
+The ItsyBitsy_Atmel_Start/start_wakey/samd21a/gcc/gcc/samd21g18a_flash.ld must be modified to start code above the bootloader.  Change  ``` .text :``` to ```.text 0x2000:```
 # Build The Binary
 ## Modifying the Makefile
 ### Run mm
@@ -21,12 +34,8 @@ Before we can build, we will modify the Makefile.  I wrote [mm.py](https://githu
 #!/anaconda3/bin/python  
 ```
 gives the directive to interpret the rest through Python.  I place this file in ```/usr/local/bin```.  This makes mm available from any folder.  Keeping in mind I am new to the nuances of Make, the script shows what I needed to change to build correctly from the gcc folder with debugging options turned on.  
-### IMPORTANT: Modify the .ld File
-The ItsyBitsy_Atmel_Start/start_wakey/samd21a/gcc/gcc/samd21g18a_flash.ld must be modified to start code above the bootloader.  Change  ``` .text :``` to ```.text 0x2000:```
-### Build
-Open a terminal window and navigate to the /gcc folder. Run:  
-* mm
-* make  
+
+### Run make
 The result will be something like:  
 ```
 MacBook-Pro-3:gcc margaret$ ls
