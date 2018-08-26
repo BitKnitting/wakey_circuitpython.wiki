@@ -25,7 +25,7 @@ int main(void) {
    ext_irq_register(PIN_PA19,cb_eic_extint3);
 ```
 # IMPORTANT: Modify the .ld File
-The ItsyBitsy_Atmel_Start/start_wakey/samd21a/gcc/gcc/samd21g18a_flash.ld must be modified to start code above the bootloader.  Change  ``` .text :``` to ```.text 0x2000:```
+The ../samd21a/gcc/gcc/samd21g18a_flash.ld must be modified to start code above the bootloader.  Change  ``` .text :``` to ```.text 0x2000:```
 # Build The Binary
 ## Modifying the Makefile
 ### Run mm
