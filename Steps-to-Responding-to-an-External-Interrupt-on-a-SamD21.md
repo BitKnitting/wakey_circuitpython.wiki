@@ -86,7 +86,7 @@ The Atmel Start code for this that is automatically generated is a lot of goop. 
 * Clear the interrupt flag
 The SamD21 datasheet notes (21.6.6) _The interrupt request remains active until the interrupt flag is cleared._ Clear the interrupt flag in the interrupt flag status register.  
 ```
-EIC->INTFLAG &= ~(1 << extint_mask);  
+EIC->INTFLAG &= ~(1 << PIN_PA19A_EIC_EXTINT_NUM);  
 ```
 Also, clear the pending interrupt.  
 ```
