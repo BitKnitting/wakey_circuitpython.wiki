@@ -37,4 +37,5 @@ Note: The code created through Atmel Start put the pull mode to OFF.  We change 
 	hri_eic_wait_for_sync(EIC);    
 ```	
 
-* Configure what voltage change we want to trigger the interrupt.  (e.g.: PA19).  We decide to  trigger the interrupt when the voltage rises from LOW to HIGH.
+* Configure what voltage change we want to trigger the interrupt.  (e.g.: PA19).  We decide to  trigger the interrupt when the voltage rises from LOW to HIGH.  
+<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/Rising.png" alt="text" width=400></p> 
