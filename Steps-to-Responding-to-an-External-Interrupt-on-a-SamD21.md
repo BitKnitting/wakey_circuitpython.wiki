@@ -81,5 +81,19 @@ hri_eic_set_CTRL_ENABLE_bit(EIC);
 	NVIC_EnableIRQ(EIC_IRQn);
 ```
 * Set up the callback to be called by the CPU when the interrupt is triggered.  
-When our code is told that a rising voltage was applied to our pin (e.g.: PA19), the CPU goes to the EIC Interrupt handler.  The samd21g18a.h file points out the name of this function is ```void EIC_Handler(void)```
+When our code is told that a rising voltage was applied to our pin (e.g.: PA19), the CPU goes to the EIC Interrupt handler.  The samd21g18a.h file points out the name of this function is ```void EIC_Handler(void)```.  
+The Atmel Start code for this that is automatically generated is a lot of goop.  To simplify, we go to the ```EIC_Handler()``` function in ```hpl_eic.c``` and simplify...
+* Clear the interrupt flag
+The SamD21 datasheet notes (21.6.6) _The interrupt request remains active until the interrupt flag is cleared._ Clear the interrupt flag in the interrupt flag status register.  
+```
+EIC->INTFLAG &= ~(1 << extint_mask);  
+```
+Also, clear the pending interrupt.  
+```
+// Tell NVIC to let traffic from the EIC module through.
+	NVIC_DisableIRQ(EIC_IRQn);
+	NVIC_ClearPendingIRQ(EIC_IRQn);
+	NVIC_EnableIRQ(EIC_IRQn);
+```  
+Note: Clearing the pending interrupt wasn't done in the Atmel Start example.  It is probably not needed.  I did this based on the contents of an [external interrupt training video](https://youtu.be/uKwD3JuRWeA?t=711)
 
