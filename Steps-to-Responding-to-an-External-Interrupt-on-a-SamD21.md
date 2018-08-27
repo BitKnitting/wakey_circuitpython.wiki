@@ -90,7 +90,7 @@ EIC->INTFLAG &= ~(1 << extint_mask);
 ```
 Also, clear the pending interrupt.  
 ```
-// Tell NVIC to let traffic from the EIC module through.
+// Clear any pending interrupts.
 	NVIC_DisableIRQ(EIC_IRQn);
 	NVIC_ClearPendingIRQ(EIC_IRQn);
 	NVIC_EnableIRQ(EIC_IRQn);
