@@ -1,3 +1,5 @@
+In these steps, I use a mixture of ASF 4 APIs and CMSIS APIs.  Whatever was easiest/made the most sense.  
+
 * Attach a [GCLK](http://microchipdeveloper.com/32arm:samd21-gclk-overview)  to the EIC peripheral.  
   
 ```
@@ -37,5 +39,47 @@ Note: The code created through Atmel Start put the pull mode to OFF.  We change 
 	hri_eic_wait_for_sync(EIC);    
 ```	
 
-* Configure what voltage change we want to trigger the interrupt.  (e.g.: PA19).  We decide to  trigger the interrupt when the voltage rises from LOW to HIGH.  
-<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/Rising.png" alt="text" width=400></p> 
+* Configure what voltage change we want to the interrupt to be triggered.  (e.g.: PA19).  We decide to  trigger the interrupt when the voltage rises from LOW to HIGH.  
+<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/Rising.png" alt="text" width=400></p>     
+    
+```
+	/*
+	 * Set the interrupt to trigger when the the voltage rises from LOW to HIGH.
+	 */
+	uint8_t config_index = PIN_PA19A_EIC_EXTINT_NUM / 8;
+	uint8_t position = (PIN_PA19A_EIC_EXTINT_NUM % 8) * 4;
+        // First clear the CONFIG register (in this case CONFIG0).
+	EIC->CONFIG[config_index].reg &=~ (EIC_CONFIG_SENSE0_Msk << position);
+        // Then set to rising.
+	EIC->CONFIG[config_index].reg |= EIC_CONFIG_SENSE0_RISE_Val << position;
+```	
+* Set up the Interrupt to be triggered from ```standby mode```.  
+```
+        /* Configure the EIC so that the SamD21 will wake up from standby
+         * when the external interrupt assigned to PA19 is triggered.
+         */
+	uint32_t extint_mask = 1 << PIN_PA19A_EIC_EXTINT_NUM;
+	EIC->WAKEUP.reg |= extint_mask;  
+```
+Note: the external interrupt channel for PA19 is 3.
+
+* Enable the Interrupt.
+```
+EIC->INTENSET |= extint_mask;
+```  
+* Turn the EIC peripheral back on.  
+```
+hri_eic_set_CTRL_ENABLE_bit(EIC);
+```
+  
+* Config the NVIC to let traffic from the EIC peripheral through to the CPU.  
+```
+	/* Let the NVIC know the EIC will be communicating with it
+	 */
+	NVIC_DisableIRQ(EIC_IRQn);
+	NVIC_ClearPendingIRQ(EIC_IRQn);
+	NVIC_EnableIRQ(EIC_IRQn);
+```
+* Set up the callback to be called by the CPU when the interrupt is triggered.  
+When our code is told that a rising voltage was applied to our pin (e.g.: PA19), the CPU goes to the EIC Interrupt handler.  The samd21g18a.h file points out the name of this function is ```void EIC_Handler(void)```
+
