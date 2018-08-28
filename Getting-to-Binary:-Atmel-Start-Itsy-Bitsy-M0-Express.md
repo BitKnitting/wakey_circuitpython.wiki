@@ -9,11 +9,14 @@ Atmel Start + the SamD21 datasheet are the best two tools to explore implementat
 
 # Create and Download
 The steps are visual so I created a Youtube video that walks through what I did to create an Atmel Start project that will be the base for the C source to wake up on interrupt.  
-[![AtmelStart wakey](https://i.ytimg.com/vi/s5FYCrAZQ1c/hqdefault.jpg?sqp=-oaymwEZCPYBEIoBSFXyq4qpAwsIARUAAIhCGAFwAQ==&rs=AOn4CLDiQotLEpvtnfH3Xd5fv4boCNXc5Q)](https://youtu.be/_6bRhZFfRKMKM "Atmel Start - wakey project")   
+[![AtmelStart wakey](https://i.ytimg.com/vi/s5FYCrAZQ1c/hqdefault.jpg?sqp=-oaymwEZCPYBEIoBSFXyq4qpAwsIARUAAIhCGAFwAQ==&rs=AOn4CLDiQotLEpvtnfH3Xd5fv4boCNXc5Q)](https://youtu.be/aIyA0P7nZDs "Atmel Start - wakey project")   
+# IMPORTANT: Modify the .ld File
+The ../samd21a/gcc/gcc/samd21g18a_flash.ld must be modified to start code above the (in my case Circuit Python's) bootloader.  Change  ``` .text :``` to ```.text 0x2000:```
 # Modify main.c
 We need to add our callback.
 ```
 static void cb_eic_extint3(void) {
+// TODO: Code to execute when the interrupt happens.
 }
 
 int main(void) {
@@ -21,10 +24,10 @@ int main(void) {
    // Register EIC callback for EXTINT[3]
    ext_irq_register(PIN_PA19,cb_eic_extint3);
 ```
-# IMPORTANT: Modify the .ld File
-The ../samd21a/gcc/gcc/samd21g18a_flash.ld must be modified to start code above the bootloader.  Change  ``` .text :``` to ```.text 0x2000:```
+
 # Build The Binary
 ## Modifying the Makefile
+The makefile is in the gcc folder.
 ### Run mm
 Before we can build, we will modify the Makefile.  I wrote [mm.py](https://github.com/BitKnitting/wakey_circuitpython/blob/master/ItsyBitsy_Atmel_Start/Python_scripts/mm) to do this.  The first line:  
 ```
