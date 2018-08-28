@@ -24,23 +24,10 @@ TBD: Pick a lower power GCLK.
 	gpio_set_pin_function(PA19, PINMUX_PA19A_EIC_EXTINT3);
 ```
 Note: The code created through Atmel Start put the pull mode to OFF.  We change this to DOWN. This way, the voltage isn’t fluxuating between HIGH and LOW.  If it did, our interrupt would be triggered when we didn’t want it to be.    
-* Configure the EIC peripheral to respond when a voltage change is applied to the pin (PA19 in this example).      
-  * 	Start by turning off the EIC peripheral if it is currently running.    
-```   
-   hri_eic_wait_for_sync(EIC);
-	// If the EIC module is running...
-	if (hri_eic_get_CTRL_reg(EIC, EIC_CTRL_ENABLE)) {
-		// Turn it off.
-		hri_eic_write_CTRL_reg(EIC, 0);
-		hri_eic_wait_for_sync(EIC);
-	}
-	//Reset the EIC module by setting the Software Reset bit
-	hri_eic_write_CTRL_reg(EIC, EIC_CTRL_SWRST);
-	hri_eic_wait_for_sync(EIC);    
-```	
-
 * Configure what voltage change we want to the interrupt to be triggered.  (e.g.: PA19).  We decide to  trigger the interrupt when the voltage rises from LOW to HIGH.  
-<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/Rising.png" alt="text" width=400></p>     
+<p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/Rising.png" alt="text" width=400></p>       
+  
+While we're at it, we'll add in a bit of filtering to remove some amount of noise from responding to an interrupt.
     
 ```
 	/*
@@ -48,10 +35,11 @@ Note: The code created through Atmel Start put the pull mode to OFF.  We change 
 	 */
 	uint8_t config_index = PIN_PA19A_EIC_EXTINT_NUM / 8;
 	uint8_t position = (PIN_PA19A_EIC_EXTINT_NUM % 8) * 4;
-        // First clear the CONFIG register (in this case CONFIG0).
+	 // First clear the CONFIG register (in this case CONFIG0).
 	EIC->CONFIG[config_index].reg &=~ (EIC_CONFIG_SENSE0_Msk << position);
-        // Then set to rising.
-	EIC->CONFIG[config_index].reg |= EIC_CONFIG_SENSE0_RISE_Val << position;
+	// Then set to rising with filtering.
+	uint32_t sense_setting = EIC_CONFIG_SENSE0_RISE_Val | EIC_CONFIG_FILTEN0;
+	EIC->CONFIG[config_index].reg |= sense_setting << position;
 ```	
 * Set up the Interrupt to be triggered from ```standby mode```.  
 ```
@@ -65,9 +53,9 @@ Note: the external interrupt channel for PA19 is 3.
 
 * Enable the Interrupt.
 ```
-EIC->INTENSET |= extint_mask;
+hri_eic_set_INTEN_reg(EIC, extint_mask);
 ```  
-* Turn the EIC peripheral back on.  
+* Turn the EIC peripheral on.  
 ```
 hri_eic_set_CTRL_ENABLE_bit(EIC);
 ```
@@ -86,14 +74,7 @@ The Atmel Start code for this that is automatically generated is a lot of goop. 
 * Clear the interrupt flag
 The SamD21 datasheet notes (21.6.6) _The interrupt request remains active until the interrupt flag is cleared._ Clear the interrupt flag in the interrupt flag status register.  
 ```
-EIC->INTFLAG &= ~(1 << PIN_PA19A_EIC_EXTINT_NUM);  
+volatile uint32_t flags = hri_eic_read_INTFLAG_reg(EIC) & hri_eic_read_INTEN_reg(EIC);
+hri_eic_clear_INTFLAG_reg(EIC, flags); 
 ```
-Also, clear the pending interrupt.  
-```
-// Clear any pending interrupts.
-	NVIC_DisableIRQ(EIC_IRQn);
-	NVIC_ClearPendingIRQ(EIC_IRQn);
-	NVIC_EnableIRQ(EIC_IRQn);
-```  
-Note: Clearing the pending interrupt wasn't done in the Atmel Start example.  It is probably not needed.  I did this based on the contents of an [external interrupt training video](https://youtu.be/uKwD3JuRWeA?t=711)
 
