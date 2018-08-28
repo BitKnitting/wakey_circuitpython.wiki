@@ -1,0 +1,3 @@
+I started using Segger's nifty [Ozone debugger](https://www.segger.com/products/development-tools/ozone-j-link-debugger/).  Debugging with Ozone and editing with Atom prove to be a powerful combo.  A "must have" feature of Ozone is its ability to give instant visualization on the settings (bits) within peripheral registers.  All we need is a [CMSIS SVD file](http://www.keil.com/pack/doc/CMSIS/SVD/html/index.html) for the chip we are using.
+
+For example, the Itsy Bitsy M0 Express uses an ATSamD21G18A.  The ATSamD21G18A.svd file is located [on many web sites](https://github.com/avrxml/svd).
