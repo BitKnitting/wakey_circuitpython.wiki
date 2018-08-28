@@ -1,14 +1,12 @@
 As I explored embedded firmware through the lens of learning how external interrupts worked on the SamD21 (with and without the CPU in standby mode), I gathered some key learnings that I wanted to be able to recall.
-* The usefulness of Atmel Start to jump-start a project that lays out APIs and programming steps.  
-* The usefulness of Ozone to step through a .ELF file and view the contents of the EIC registers.
+* The usefulness of [Atmel Start to jump-start a project](https://github.com/BitKnitting/wakey_circuitpython/wiki/Using-Atmel-Start-to-build-firmware-for-the--Itsy-Bitsy-M0-Express).  
+* The usefulness of [Ozone](https://github.com/BitKnitting/wakey_circuitpython/wiki/Using-Ozone-to-Debug-Firmware) to step through a .ELF file and view the contents of the EIC registers.
 * The code steps to build an embedded firmware app that responds to an external interrupt, with or without the CPU being in standby.
-# Atmel Start
-I have already discussed getting started with Atmel Start.
 
-In these steps, I use a mixture of ASF 4 APIs and CMSIS APIs.  Whatever was easiest/made the most sense.  
-
-* Attach a [GCLK](http://microchipdeveloper.com/32arm:samd21-gclk-overview)  to the EIC peripheral.  
-  
+This page focuses on the code steps.
+# Code Steps
+I use a mixture of ASF 4 APIs and CMSIS APIs.  Whatever was easiest/made the most sense.  
+* Attach a [GCLK](http://microchipdeveloper.com/32arm:samd21-gclk-overview)  to the EIC peripheral.    
 ```
 _gclk_enable_channel(EIC_GCLK_ID, CONF_GCLK_EIC_SRC);
 ```
@@ -30,7 +28,7 @@ TBD: Pick a lower power GCLK.
 
 	gpio_set_pin_function(PA19, PINMUX_PA19A_EIC_EXTINT3);
 ```
-Note: The code created through Atmel Start put the pull mode to OFF.  We change this to DOWN. This way, the voltage isn’t fluxuating between HIGH and LOW.  If it did, our interrupt would be triggered when we didn’t want it to be.    
+Note: The code created through Atmel Start put the pull mode to OFF.  We change this to DOWN. This way, the voltage isn’t fluctuating between HIGH and LOW.  If it did, our interrupt would be triggered when we didn’t want it to be.    
 * Configure what voltage change we want to the interrupt to be triggered.  (e.g.: PA19).  We decide to  trigger the interrupt when the voltage rises from LOW to HIGH.  
 <p align="center"><img src="https://github.com/BitKnitting/wakey_circuitpython/blob/master/images/Rising.png" alt="text" width=400></p>       
   
