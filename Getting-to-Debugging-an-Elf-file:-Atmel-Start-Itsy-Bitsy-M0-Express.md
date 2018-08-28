@@ -10,6 +10,8 @@ Atmel Start + the SamD21 datasheet are the best two tools to explore implementat
 # Create and Download
 The steps are visual so I created a Youtube video that walks through what I did to create an Atmel Start project that will be the base for the C source to wake up on interrupt.  
 [![AtmelStart wakey](https://i.ytimg.com/vi/s5FYCrAZQ1c/hqdefault.jpg?sqp=-oaymwEZCPYBEIoBSFXyq4qpAwsIARUAAIhCGAFwAQ==&rs=AOn4CLDiQotLEpvtnfH3Xd5fv4boCNXc5Q)](https://youtu.be/aIyA0P7nZDs "Atmel Start - wakey project")   
+  
+Save the project as .zip.  For some strange reason, Atmel start puts .atzip as the file extension.  We change this to .zip.
 # IMPORTANT: Modify the .ld File
 The ../samd21a/gcc/gcc/samd21g18a_flash.ld must be modified to start code above the (in my case Circuit Python's) bootloader.  Change  ``` .text :``` to ```.text 0x2000:```
 # Modify main.c
