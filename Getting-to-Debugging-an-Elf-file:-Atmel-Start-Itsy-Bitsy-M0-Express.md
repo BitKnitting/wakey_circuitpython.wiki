@@ -15,18 +15,32 @@ Save the project as .zip.  For some strange reason, Atmel start puts .atzip as t
 # IMPORTANT: Modify the .ld File
 The ../samd21a/gcc/gcc/samd21g18a_flash.ld must be modified to start code above the (in my case Circuit Python's) bootloader.  Change  ``` .text :``` to ```.text 0x2000:```
 # Modify main.c
-We need to add our callback.
+Here is the main.c file I used:  
 ```
-static void cb_eic_extint3(void) {
-// TODO: Code to execute when the interrupt happens.
+#include <atmel_start.h>
+static void time_to_sleep(void){
+  __DSB(); // Complete any pending buffer writes.
+  SCB->SCR |= SCB_SCR_SLEEPDEEP_Msk;
+  __WFI();
 }
-
-int main(void) {
-.....
-   // Register EIC callback for EXTINT[3]
-   ext_irq_register(PIN_PA19,cb_eic_extint3);
+static void cb_eic_extint3(void) {
+	// gunk...checking if can set bp.
+	uint8_t i,j;
+	i = 5;
+	j = i + 3;
+	i = j + i;
+}
+int main(void)
+{
+	/* Initializes MCU, drivers and middleware */
+	atmel_start_init();
+  ext_irq_register(PIN_PA19,cb_eic_extint3);
+	/* Replace with your application code */
+	while (1) {
+		time_to_sleep();
+	}
+}  
 ```
-
 # Build The Binary
 ## Modifying the Makefile
 The makefile is in the gcc folder.
