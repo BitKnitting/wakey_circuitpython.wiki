@@ -1,3 +1,10 @@
+As I explored embedded firmware through the lens of learning how external interrupts worked on the SamD21 (with and without the CPU in standby mode), I gathered some key learnings that I wanted to be able to recall.
+* The usefulness of Atmel Start to jump-start a project that lays out APIs and programming steps.  
+* The usefulness of Ozone to step through a .ELF file and view the contents of the EIC registers.
+* The code steps to build an embedded firmware app that responds to an external interrupt, with or without the CPU being in standby.
+# Atmel Start
+I have already discussed getting started with Atmel Start.
+
 In these steps, I use a mixture of ASF 4 APIs and CMSIS APIs.  Whatever was easiest/made the most sense.  
 
 * Attach a [GCLK](http://microchipdeveloper.com/32arm:samd21-gclk-overview)  to the EIC peripheral.  
