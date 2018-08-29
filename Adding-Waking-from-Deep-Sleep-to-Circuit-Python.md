@@ -96,9 +96,9 @@ void config_EIC(uint8_t pin,uint8_t channel) {
 
   turn_on_eic_channel(channel,EIC_CONFIG_SENSE0_RISE_Val,EIC_HANDLER_WAKEY); 
 
-  // Note: EIC_HANDLER_WAKEY identifies our callback function to the system- wide EIC interrupt handler, 
+  // Note: EIC_HANDLER_WAKEY identifies our callback function to the system-wide EIC interrupt handler, 
   // EIC_Handler() (see ports/atmel-samd/peripherals/samd/samd21/external_interrupts.c)
-  // We need to letto external_interrupt_handler() know about wakey_interrupt_handler(uint8_t channel) 
+  // We need to let external_interrupt_handler() know about wakey_interrupt_handler(uint8_t channel) 
   // (see ..peripherals/samd/external_interrupts.c)
   // ALSO - turn_on_eic_channel() calls turn_on_cpu_interrupt().  This function lets NVIC know to keep
   // an eye out for traffic coming in from the EIC.
@@ -109,4 +109,22 @@ void config_EIC(uint8_t pin,uint8_t channel) {
   // Associate the clock with the EIC and set the CTRL bit to Enable.
   turn_on_external_interrupt_controller();
 
+```
+## Put the SamD21 into standby mode
+```
+void time_to_sleep(void){
+  __DSB(); // Complete any pending buffer writes.
+  SCB->SCR |= SCB_SCR_SLEEPDEEP_Msk;
+  __WFI();
+}
+```
+## Handle Wake Up
+When the CPU wakes up, CP will get a call to ```EIC_Handler```.  Earlier, we had tied in our callback function:  
+```
+// Callback
+void wakey_interrupt_handler(uint8_t channel) {
+
+  volatile uint32_t flags = hri_eic_read_INTFLAG_reg(EIC) & hri_eic_read_INTEN_reg(EIC);
+  hri_eic_clear_INTFLAG_reg(EIC, flags); 
+}
 ```
