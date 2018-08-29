@@ -9,6 +9,8 @@ Write a CP module extension in C that exposes a method that can put the Itsy Bit
 # What to do
 * Write the C code "goo" that maps CP method calls to C Functions.
 * Write a C Function that initializes / configures the SamD21G18A to go into standby mode and wake up when an external interrupt occurs.  For example, a motion detector detects a motion and changes the voltage on one of the GPIO pins.
-* Wrap the C Function within the C "goo" and call the Function from within CP.  
+* Wrap the C Function within the C "goo".  
+* Stuff the C "goo" with the function into the CP build.
+* Use the function from within CP.
 * Be kind.
 ## C code "goo"
