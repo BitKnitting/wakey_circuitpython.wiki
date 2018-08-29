@@ -67,13 +67,11 @@ STATIC mp_obj_t zzz(mp_obj_t pin_in) {
   // We need the GPIO pin mapping as the SamD21 sees it (in the data sheet) along with 
   // the EIC channel.  The mcu_pin_obj_t has pin.number and pin.extint_channel - just what we need.
   mcu_pin_obj_t *pin = MP_OBJ_TO_PTR(pin_in);
-  config_EIC(pin_in->number,pin_in->extint_channel);
+  config_EIC(pin->number,pin->extint_channel);
 ```
 ## Configure the EIC
 ```
 void config_EIC(uint8_t pin,uint8_t channel) {
-  // Attach clock to the EIC.
-  _gclk_enable_channel(EIC_GCLK_ID, CONF_GCLK_EIC_SRC);
 
   // Configure the GPIO
   gpio_set_pin_direction(pin, GPIO_DIRECTION_IN);
