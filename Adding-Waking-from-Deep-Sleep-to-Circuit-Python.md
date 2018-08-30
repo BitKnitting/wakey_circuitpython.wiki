@@ -30,7 +30,29 @@ I want to start with the latest stable release.  This is CircuitPython 3.0.1  (t
 * Make a repos folder on my Mac and cd into it.
 * ```$ $   git clone --recursive -j8 https://github.com/adafruit/circuitpython.git ```
 * ```$ cd circuitpython```
-* ```$ git checkout tags/3.0.1 ```
+* ```$ git checkout tags/3.0.1 ```  
+After doing this and attempting to build, I got:  
+```
+$ make BOARD=itsybitsy_m0_express DEBUG=1
+Use make V=1, make V=2 or set BUILD_VERBOSE similarly in your environment to increase build verbosity.
+/bin/sh: tools/gen_usb_descriptor.py: Permission denied
+make: *** [autogen_usb_descriptor.intermediate] Error 126  
+```
+To overcome this, I:  
+```
+$ git fetch https://github.com/adafruit/circuitpython.git pull/1123/head:pr_112
+From https://github.com/adafruit/circuitpython
+ * [new ref]             refs/pull/1123/head -> pr_112
+$  git checkout pr_112
+```
+At this point, I had modified the Makefile and mpconfigport.h files:  
+```
+error: Your local changes to the following files would be overwritten by checkout:
+	ports/atmel-samd/Makefile
+	ports/atmel-samd/mpconfigport.h
+Please commit your changes or stash them before you switch branches.
+```
+So I stashed them... I mention this here because I hadn't used ```git stash``` before.
 # Write the C module "goo"
 [The micropython documentation](http://micropython-dev-docs.readthedocs.io/en/latest/adding-module.html) gives an excellent tutorial/intro on what to do.  I call my module ```wakey.c```:  
 ```
@@ -107,6 +129,25 @@ void config_EIC(uint8_t pin,uint8_t channel) {
   // Associate the clock with the EIC and set the CTRL bit to Enable.
   turn_on_external_interrupt_controller();
 
+```
+Couple of "OH - that's how it's done":
+* The EIC_Handler
+   * startup_samd21.c identifies as ```*pfnEIC_Handler = (void *)EIC_Handler```
+   * EIC_Handler function is defined in ```peripherals/samd/samd21/external_interrupts.c```
+   * EIC_Handler calls the ```external_interrupt_handler``` which is a different c source than the step above.  This ```external_interrupts.c``` is located one folder up at ```peripherals/samd/external_interrupts.c```
+   * The ```external_interrupt_handler``` needs to be modified to call back our call back function, e.g.:  
+```
+void external_interrupt_handler(uint8_t channel) {
+    uint8_t handler = channel_handler[channel];
+    if (handler == EIC_HANDLER_PULSEIN) {
+        pulsein_interrupt_handler(channel);
+    } else if (handler == EIC_HANDLER_INCREMENTAL_ENCODER) {
+        incrementalencoder_interrupt_handler(channel);
+    } else if (handler == EIC_HANDLER_WAKEY) {
+        wakey_interrupt_handler(channel);
+    }
+    EIC->INTFLAG.reg = (1 << channel) << EIC_INTFLAG_EXTINT_Pos;
+} 
 ```
 ## Put the SamD21 into standby mode
 ```
