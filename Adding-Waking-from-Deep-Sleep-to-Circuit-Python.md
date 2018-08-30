@@ -18,8 +18,8 @@ import board
 import wakey
 wakey.zzz(board.D12)
 ```
-The zzz function will config the EIC to wake up when an interrupt happens on D12.
-* Write the C code "goo" that maps CP method calls to C Functions.
+The zzz function will config the EIC to wake up when an interrupt happens on D12. To do this, we must:
+* Write C code to call C Functions from a CP module.
 * Write a C Function that initializes / configures the SamD21G18A to go into standby mode and wake up when an external interrupt occurs.  For example, a motion detector detects a motion and changes the voltage on one of the GPIO pins.
 * Wrap the C Function within the C "goo".  
 * Stuff the C "goo" with the function into the CP build.
@@ -53,8 +53,9 @@ error: Your local changes to the following files would be overwritten by checkou
 Please commit your changes or stash them before you switch branches.
 ```
 So I stashed them... I mention this here because I hadn't used ```git stash``` before.
-# Write the C module "goo"
-[The micropython documentation](http://micropython-dev-docs.readthedocs.io/en/latest/adding-module.html) gives an excellent tutorial/intro on what to do.  I call my module ```wakey.c```:  
+# Write CP Module Wrapper code
+* Loosely follow [the micropython documentation](http://micropython-dev-docs.readthedocs.io/en/latest/adding-module.html).  
+I call mine wakey.c 
 ```
 STATIC mp_obj_t zzz(mp_obj_t pin_in) {
   // TBD: Here is where we write the C code that initializes/configs the EIC and puts the SamD21 to sleep.
@@ -130,8 +131,7 @@ void config_EIC(uint8_t pin,uint8_t channel) {
   turn_on_external_interrupt_controller();
 
 ```
-Couple of "OH - that's how it's done":
-* The EIC_Handler
+### The Callback
    * startup_samd21.c identifies as ```*pfnEIC_Handler = (void *)EIC_Handler```
    * EIC_Handler function is defined in ```peripherals/samd/samd21/external_interrupts.c```
    * EIC_Handler calls the ```external_interrupt_handler``` which is a different c source than the step above.  This ```external_interrupts.c``` is located one folder up at ```peripherals/samd/external_interrupts.c```
