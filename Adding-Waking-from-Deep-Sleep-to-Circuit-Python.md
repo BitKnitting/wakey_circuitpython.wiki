@@ -19,9 +19,9 @@ import wakey
 wakey.zzz(board.D12)
 ```
 The zzz function will config the EIC to wake up when an interrupt happens on D12. To do this, we must:
-* Write C code to call C Functions from a CP module.
-* Write a C Function that initializes / configures the SamD21G18A to go into standby mode and wake up when an external interrupt occurs.  For example, a motion detector detects a motion and changes the voltage on one of the GPIO pins.
-* Wrap the C Function within the C "goo".  
+* Write C code to call C Functions from a CP module. (e.g.: [wakey.c](https://github.com/BitKnitting/wakey_circuitpython/blob/master/circuitpython/ports/atmel-samd/wakey.c) )
+* Write a C Function within the C code that initializes / configures the SamD21G18A to go into standby mode and wake up when an external interrupt occurs.  For example, a motion detector detects a motion and changes the voltage on one of the GPIO pins. (e.g.: [config_EIC in wakey_helpers.c](https://github.com/BitKnitting/wakey_circuitpython/blob/master/circuitpython/ports/atmel-samd/wakey_helpers.c) )
+* Wrap the C Function within the C "goo". 
 * Stuff the C "goo" with the function into the CP build.
 * Use the function from within CP.
 * Be kind.
@@ -55,80 +55,16 @@ Please commit your changes or stash them before you switch branches.
 So I stashed them... I mention this here because I hadn't used ```git stash``` before.
 # Write CP Module Wrapper code
 * Loosely follow [the micropython documentation](http://micropython-dev-docs.readthedocs.io/en/latest/adding-module.html).  
-I call mine wakey.c 
-```
-STATIC mp_obj_t zzz(mp_obj_t pin_in) {
-  // TBD: Here is where we write the C code that initializes/configs the EIC and puts the SamD21 to sleep.
-  // TBD: A callback that gets executed when an interrupt happens on the pin_in.
-  return mp_const_none;
-}
-// zzz() takes in the (CircuitPython) pin
-// that will be configured to wake up  from standby
-// mode when...
-STATIC MP_DEFINE_CONST_FUN_OBJ_1(zzz_obj, zzz);
-
-/*
-* Wakey module has function zzz 
-*/
-// Dictionary of globals
-STATIC const mp_map_elem_t wakey_module_globals_table[] = {
-    { MP_OBJ_NEW_QSTR(MP_QSTR___name__), MP_OBJ_NEW_QSTR(MP_QSTR_Wakey) },
-    { MP_OBJ_NEW_QSTR(MP_QSTR_zzz), (mp_obj_t)&zzz_obj },
-};
-STATIC MP_DEFINE_CONST_DICT(wakey_module_globals, wakey_module_globals_table);
-// Define the module
-const mp_obj_module_t wakey_module = {
-    .base = { &mp_type_module },
-    .globals = (mp_obj_dict_t*)&wakey_module_globals,
-};
-```
+See [wakey.c](https://github.com/BitKnitting/wakey_circuitpython/blob/master/circuitpython/ports/atmel-samd/wakey.c) 
 # Write the C Function
-Now that we have the Python module wrapper code written, on to writing zzz().
-```
-STATIC mp_obj_t zzz(mp_obj_t pin_in) {
-  assert_pin(pin_in,false);
-  // We need the GPIO pin mapping as the SamD21 sees it (in the data sheet) along with 
-  // the EIC channel.  The mcu_pin_obj_t has pin.number and pin.extint_channel - just what we need.
-  mcu_pin_obj_t *pin = MP_OBJ_TO_PTR(pin_in);
-  config_EIC(pin->number,pin->extint_channel);
-```
-## Configure the EIC
-```
-void config_EIC(uint8_t pin,uint8_t channel) {
+See [wakey_helpers.c](https://github.com/BitKnitting/wakey_circuitpython/blob/master/circuitpython/ports/atmel-samd/wakey_helpers.c).
+The underlying C code for the wakey.zzz(board.D<a GPIO pin>) method:
+* Sets up the GPIO pin as: 1) input 2) pull down (our trigger will be rising from LOW to HIGH) 3) pin mux mapped to the pin being used for an external interrupt.
+* Sets up the EIC (External Interrupt Controller Peripheral).  If you are like me when I started learning this stuff, certainly the SamD21 data sheet has "all you need to know" in engineer-speak lingo.  I also found [this YouTube video on the EIC](https://www.youtube.com/watch?v=uKwD3JuRWeA) to be helpful.  Setting up the EIC consists of:
+  * Setting the external interrupt channel's EIC->WAKEUP.reg bit to 1.  This way, the CPU knows we want to respond to the interrupt when the CPU is in standby mode.
+  * Configuring the voltage change we want the interrupt to trigger on.  I chose when the voltage goes from LOW to HIGH.
+  * Enabling the external interrupt channel bit in the INTENSET register.
 
-  // Configure the GPIO
-  gpio_set_pin_direction(pin, GPIO_DIRECTION_IN);
-  gpio_set_pin_pull_mode(pin,GPIO_PULL_DOWN);
-  gpio_set_pin_function(pin, GPIO_PIN_FUNCTION_A);
-
-  // Configure the EIC registers
-  
-  // The first one we'll configure is the WAKEUP register.  Let the SamD21 know we want to be woken
-  // up when an interrupt happens on this pin.
-  uint32_t extint_mask = 1 << channel;
-  EIC->WAKEUP.reg |= extint_mask;
-
-  // We'll start using functions CP graciously provides for external interrupts to "simplify" setting
-  // EIC registers and the callback.  
-
-  // Let's configure how we want the interrupt to be triggered.  We'll set it to trigger when the
-  // voltage rises from LOW to HIGH.
-  // (see ports/atmel-samd/peripherals/samd/external_interrupts.c)
-
-  turn_on_eic_channel(channel,EIC_CONFIG_SENSE0_RISE_Val,EIC_HANDLER_WAKEY); 
-
-  // Note: EIC_HANDLER_WAKEY identifies our callback function to the system-wide EIC interrupt handler, 
-  // EIC_Handler() (see ports/atmel-samd/peripherals/samd/samd21/external_interrupts.c)
-  // We need to let external_interrupt_handler() know about wakey_interrupt_handler(uint8_t channel) 
-  // (see ..peripherals/samd/external_interrupts.c)
-  // ALSO - turn_on_eic_channel() calls turn_on_cpu_interrupt().  This function lets NVIC know to keep
-  // an eye out for traffic coming in from the EIC.
-
-  // Enable the Interrupt.
-  hri_eic_set_INTEN_reg(EIC, extint_mask);
-
-  // Associate the clock with the EIC and set the CTRL bit to Enable.
-  turn_on_external_interrupt_controller();
 
 ```
 ### The Callback
