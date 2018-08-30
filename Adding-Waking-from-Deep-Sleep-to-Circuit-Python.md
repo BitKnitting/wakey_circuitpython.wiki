@@ -76,7 +76,7 @@ void config_EIC(uint8_t pin,uint8_t channel) {
   // Configure the GPIO
   gpio_set_pin_direction(pin, GPIO_DIRECTION_IN);
   gpio_set_pin_pull_mode(pin,GPIO_PULL_DOWN);
-  gpio_set_pin_function(pin->pin, GPIO_PIN_FUNCTION_A);
+  gpio_set_pin_function(pin, GPIO_PIN_FUNCTION_A);
 
   // Configure the EIC registers
   
